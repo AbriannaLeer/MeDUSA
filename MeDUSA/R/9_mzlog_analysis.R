@@ -45,14 +45,34 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
 
   meta_subset <- metadata[match(plot_df$sample_name, metadata$sample_name), ]
   plot_df[[qual_col]] <- meta_subset[[qual_col]]
-
-  ggpubr::ggscatter(plot_df,
-    x = "PC1", y = "PC2",
-    title = paste("PCA:", polarity),
-    color = qual_col, size = 0.5, ellipse = TRUE, mean.point = TRUE,
-    xlab = paste0("PC1: ", round(var_explained[1] * 100, 1), "%"),
-    ylab = paste0("PC2: ", round(var_explained[2] * 100, 1), "%")
-  )
+  
+  plot_df$title <- paste("PCA Welch")   # used for the grey title bar
+  
+  ggplot(plot_df, aes(x = PC1, y = PC2,
+                      colour = .data[[qual_col]], fill = .data[[qual_col]])) +
+    # filled, transparent 95% ellipses
+    stat_ellipse(geom = "polygon", type = "norm", level = 0.95,
+                 alpha = 0.2, linewidth = 0.6) +
+    # dashed lines through the origin
+    geom_hline(yintercept = 0, linetype = "dashed") +
+    geom_vline(xintercept = 0, linetype = "dashed") +
+    # points with coloured fill and black outline
+    geom_point(shape = 21, size = 2.5, colour = "black", stroke = 0.3) +
+    facet_wrap(~ title) +
+    labs(
+      x = paste0("PCA1 (", round(var_explained[1] * 100, 1), "%)"),
+      y = paste0("PCA2 (", round(var_explained[2] * 100, 1), "%)"),
+      colour = "Phenotype", fill = "Phenotype"
+    ) +
+    theme_bw() +
+    theme(
+      panel.grid       = element_blank(),
+      strip.background = element_rect(fill = "grey85", colour = "black"),
+      strip.text       = element_text(face = "bold", size = 14),
+      axis.title       = element_text(face = "bold"),
+      legend.title     = element_text(face = "bold"),
+      legend.position  = "right"
+    )
 
   local.save_plot(paste(plot_title, polarity, sep = "-"))
 }

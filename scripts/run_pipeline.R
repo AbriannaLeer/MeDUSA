@@ -126,7 +126,7 @@ RUN_STEP_6  <- TRUE
 RUN_STEP_7  <- TRUE
 RUN_STEP_8  <- TRUE
 RUN_STEP_9 <- TRUE
-RUN_STEP_10 <- TRUE
+# RUN_STEP_10 <- TRUE
 
 # make sure every pipeline run in reproducible, same 'random values' 
 RANDOM_SEED <- 1
