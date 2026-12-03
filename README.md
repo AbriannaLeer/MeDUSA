@@ -126,9 +126,6 @@ MeDUSA's files and methods are named to quickly identify input and output expect
 **file_name** : [suggested order]_[input object type]_[description].R
 i.e. "2_mz_quality_check.R"
 
-**public function** : [input_object]_[category]_magic
-suggested method to handle everything in the file category (i.e. "mz_post_magic")
-
 **public function** : [input object]_[subcategory]_[description]
 (i.e. "mzlog_analysis_fold")
 
