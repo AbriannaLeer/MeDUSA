@@ -46,7 +46,7 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
   meta_subset <- metadata[match(plot_df$sample_name, metadata$sample_name), ]
   plot_df[[qual_col]] <- meta_subset[[qual_col]]
   
-  plot_df$title <- paste("PCA Welch")   # used for the grey title bar
+  plot_df$title <- plot_title   # used for the grey title bar
   
   ggplot(plot_df, aes(x = PC1, y = PC2,
                       colour = .data[[qual_col]], fill = .data[[qual_col]])) +

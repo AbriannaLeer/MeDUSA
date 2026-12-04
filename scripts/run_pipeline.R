@@ -126,7 +126,7 @@ RUN_STEP_6  <- TRUE
 RUN_STEP_7  <- TRUE
 RUN_STEP_8  <- TRUE
 RUN_STEP_9 <- TRUE
-# RUN_STEP_10 <- TRUE
+RUN_STEP_10 <- TRUE
 
 # make sure every pipeline run in reproducible, same 'random values' 
 RANDOM_SEED <- 1
@@ -307,7 +307,8 @@ run_or_load_step(
 #   checkpoint_vars = c("mz_obj", "metadata"),
 #   expr = {
 #     cat("\n=== Step 1: Lipid Check ===\n")
-#     mz_obj <- lipid_sanity_check(mz_obj)
+      #cat("INFO: Checking lipids...")
+#     mz_obj <- lipid_sanity_check(mz_obj, POLARITY)
 #     cat("  After lipid check:", nrow(mz_obj), "features remaining\n")
 #   }
 # )
@@ -489,7 +490,7 @@ run_or_load_step(
 
     phenoA_data <- mztools_filter(mzLog, metadata, PHENO_A)
     phenoB_data <- mztools_filter(mzLog, metadata, PHENO_B)
-
+    
     # Welch t-test & PCA on significant features
     welch <- mzlog_analysis_welch(phenoA_data, phenoB_data, cores = 2)
     cat("  Significant features (Welch):", sum(welch$p_05), "\n")

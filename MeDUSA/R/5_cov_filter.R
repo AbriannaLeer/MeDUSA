@@ -94,9 +94,11 @@ mz_filter_cv <- function(input_mz_obj, min_samples = 10, threshold_cv = 50,
   if (plot) {
     fig <- plot_cv(cov, threshold_presence, threshold_cv, title)
     print(fig)   # shown in rstudio viewer (in current session)
-    # save the plot as a file
-    htmlwidgets::saveWidget(fig, file.path(local.output_dir(), 
-                                           paste0(title, ".html")), selfcontained = FALSE)
+    
+    # save the plot as html file for later viewing and sharing
+    # comment out line 343-349 last section in in plot_cv()!
+    # htmlwidgets::saveWidget(fig, file.path(local.output_dir(), 
+                                           # paste0(title, ".html")), selfcontained = FALSE)
   }
   
   if (!keep) { # filter only rows that meet thresholds
@@ -338,14 +340,17 @@ plot_cv <- function(mz_obj_cv, threshold_presence, threshold_cv,  title = title)
   
   # save plot
   
-  # output_dir <- local.output_dir()
-  # if (!dir.exists(output_dir)) {
-  #   dir.create(output_dir, recursive = TRUE)
-  #   message("created directory:", output_dir)
-  # }
-  # 
-  # file_name <- paste0(output_dir, local.dir_sep(), title, ".rds")
-  # saveRDS(fig, file_name)
+  output_dir <- local.output_dir()
+  if (!dir.exists(output_dir)) {
+    dir.create(output_dir, recursive = TRUE)
+    message("created directory:", output_dir)
+  }
+
+  file_name <- paste0(output_dir, local.dir_sep(), title, ".rds")
+  saveRDS(fig, file_name)
+  # view plot 
+  # fig <- readRDS("path/to/Cv_presence_vs_mz.rds")
+  # fig
   
   fig
 }

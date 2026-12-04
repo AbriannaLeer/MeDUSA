@@ -17,24 +17,18 @@
 #'
 #' @param input_mz_obj \cr
 #'   DataFrame : Input MZ-Obj
-#' @param plot \cr
-#'   Boolean   : To plot or not to plot.
-#' @param magicNumber1 \cr
-#'   Float     : MagicNumber1 in "MN1 * data + MN2"
-#' @param magicNumber2 \cr
-#'   Float     : MagicNumber2 in "MN1 * data + MN2"
 #'
-#' Dependencies : ggplot2, ggpubr, dplyr
+#' Dependencies : 
 #' @examples
 #' lipid_sanity_check(input_mz_obj) # Run the filter
 #' @return Returns an MZ-OBJ
 #' @export
+#' 
 
-lipid_sanity_check <- function(input_mz_obj) {
-  print("INFO: Checking lipids...")
+lipid_sanity_check <- function(input_mz_obj, polarity) {
+  # get lipid m/z
+  target_mz <- if (polarity == "pos") 760.5841 else 885.5499
   
-  
-
 }
 
 # *** Lipid Check Plot -----------------------------------------------------
@@ -47,14 +41,8 @@ lipid_sanity_check <- function(input_mz_obj) {
 #'
 #' @param input_mz_obj \cr
 #'   DataFrame : Input MZ-Obj
-#' @param plot \cr
-#'   Boolean   : To plot or not to plot.
-#' @param magicNumber1 \cr
-#'   Float     : MagicNumber1 in "MN1 * data + MN2"
-#' @param magicNumber2 \cr
-#'   Float     : MagicNumber2 in "MN1 * data + MN2"
 #'
-#' Dependencies : ggplot2, ggpubr, dplyr
+#' Dependencies : ggplot2, dplyr
 #' @examples
 #' lipid_check_plot(input_mz_obj) # Run the filter
 #' @return Returns two line plots
