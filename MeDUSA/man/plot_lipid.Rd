@@ -4,30 +4,21 @@
 \alias{plot_lipid}
 \title{Run Lipid Check Plot}
 \usage{
-plot_lipid(input_mz_obj)
+plot_lipid(table, missing, title_plot, polarity)
 }
 \arguments{
 \item{input_mz_obj}{\cr
-DataFrame : Input MZ-Obj}
+DataFrame : Input MZ-Obj
 
-\item{plot}{\cr
-Boolean   : To plot or not to plot.}
-
-\item{magicNumber1}{\cr
-Float     : MagicNumber1 in "MN1 * data + MN2"}
-
-\item{magicNumber2}{\cr
-Float     : MagicNumber2 in "MN1 * data + MN2"
-
-Dependencies : ggplot2, ggpubr, dplyr}
+Dependencies : ggplot2, dplyr}
 }
 \value{
 Returns two line plots
 }
 \description{
-The results during the lipid check will be visualized with two different line
-plots. 1: samples, intensity and ppm error, 2: missingness of the lipids in
-the samples. Rows are removed from mz-obj where lipids are not shown.
+The results during the lipid check will be visualized within a line plot.
+Plot: samples, intensity and ppm error & missingness shown
+Rows are removed from mz-obj where lipids are not shown.
 }
 \examples{
 lipid_check_plot(input_mz_obj) # Run the filter

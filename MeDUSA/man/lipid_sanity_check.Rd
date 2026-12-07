@@ -4,22 +4,13 @@
 \alias{lipid_sanity_check}
 \title{Run Lipid Check}
 \usage{
-lipid_sanity_check(input_mz_obj)
+lipid_sanity_check(input_mz_obj, polarity, int_limit)
 }
 \arguments{
 \item{input_mz_obj}{\cr
-DataFrame : Input MZ-Obj}
+DataFrame : Input MZ-Obj
 
-\item{plot}{\cr
-Boolean   : To plot or not to plot.}
-
-\item{magicNumber1}{\cr
-Float     : MagicNumber1 in "MN1 * data + MN2"}
-
-\item{magicNumber2}{\cr
-Float     : MagicNumber2 in "MN1 * data + MN2"
-
-Dependencies : ggplot2, ggpubr, dplyr}
+Dependencies : dplyr, ggplot2}
 }
 \value{
 Returns an MZ-OBJ

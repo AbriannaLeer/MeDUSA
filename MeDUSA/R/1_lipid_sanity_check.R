@@ -25,7 +25,14 @@
 #' @export
 #' 
 
-lipid_sanity_check <- function(input_mz_obj, polarity) {
+lipid_sanity_check <- function(input_mz_obj, polarity, int_limit) {
+  # pivot longer df
+  df <- input_mz_obj %>%
+    tidyr::pivot_longer(
+      cols      = -mz,
+      names_to  = "sample_name",
+      values_to = "intensity"
+    )
   # get target lipid m/z
   target_mz <- if (polarity == "pos") 760.5841 else 885.5499
   # plot title
@@ -40,7 +47,7 @@ lipid_sanity_check <- function(input_mz_obj, polarity) {
     return(matches)
   }
   
-  lipids <- lapply(target_mz, get_matches, full_data = input_mz_obj)
+  lipids <- lapply(target_mz, get_matches, full_data = df)
   
   # match includes ppm error
   valid_lipids <- !sapply(lipids, is.null)
@@ -61,7 +68,7 @@ lipid_sanity_check <- function(input_mz_obj, polarity) {
   missing_samples <- sort(setdiff(samples, found_table$sample_name))
   
   # create lipid check plot
-  plot_lipid(found_table, missing_samples, title_plot)
+  plot_lipid(found_table, missing_samples, title_plot, polarity)
   
   # return missing samples from mz-obj
   return(missing_samples)
@@ -84,15 +91,19 @@ lipid_sanity_check <- function(input_mz_obj, polarity) {
 #' @return Returns two line plots
 #' @export
 
-plot_lipid <- function(input_mz_obj) {
+plot_lipid <- function(table, missing, title_plot, polarity) {
   # create text to list missing samples under the plot
-  missing_text <- paste(
-    sapply(split(missing_samples, ceiling(seq_along(missing_samples) / 4)),
-           paste, collapse = ", "),
-    collapse = "\n"
-  )
-  
-  plot <- ggplot(found_table, aes(x = sample_name, y = intensity, color = "Intensity", group = 1)) +
+  missing_text <- if (length(missing) == 0) {
+    "No missing samples"
+  } else {
+    paste(
+      sapply(split(missing, ceiling(seq_along(missing) / 4)),
+             paste, collapse = ", "),
+      collapse = "\n"
+    )
+  }
+  # ppm error is added on each the pplot points
+  plot <- ggplot(table, aes(x = sample_name, y = intensity, color = "Intensity", group = 1)) +
     geom_line(linewidth = 0.8) +
     geom_point(size = 3) +
     geom_text(aes(label = round(ppm_error, 4)), vjust = -0.8, size = 2.5, 
@@ -101,7 +112,7 @@ plot_lipid <- function(input_mz_obj) {
     labs(
       x     = "Samples",
       y     = "Intensity",
-      title = paste0("Lipid Check: ", title_plot),
+      title = paste0("Lipid Check ", title_plot),
       color = "Legend",
       caption = paste("Missing samples:", missing_text)
     ) +
@@ -109,5 +120,5 @@ plot_lipid <- function(input_mz_obj) {
     theme(axis.text.x = element_text(angle = 45, hjust = 1), 
           plot.caption = element_text(size = 8, hjust = 0))
   
-  local.save_plot(paste("LipidCheck", title, polarity, sep = "-"), dim = plot_dim)
+  local.save_plot(paste0("LipidCheck-", polarity))
 }

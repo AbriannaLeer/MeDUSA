@@ -90,6 +90,9 @@ if (requireNamespace("future", quietly = TRUE)) {
 # Path to your CSV file (wide format: mz first column, sample_name columns and intensity values)
 CSV_FILE <- readline(prompt = "Enter your path to CSV file: ")
 
+# create output folder name for run
+local.set_run_name(CSV_FILE)
+
 # Path to your metadata file (long format with columns: sample_name, sample_type, phenotype, filtered_out, polarity)
 METADATA <- readline(prompt = "Enter your path to metadata file: ")
 
@@ -121,7 +124,7 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # -----------------------------------------------------------------------------
 RUN_STEP_0  <- TRUE
 RUN_STEP_1 <- TRUE 
-# RUN_STEP_2  <- TRUE
+RUN_STEP_2  <- TRUE
 # RUN_STEP_3  <- TRUE
 # RUN_STEP_4  <- TRUE
 # RUN_STEP_5 <- TRUE 
@@ -310,17 +313,24 @@ run_or_load_step(
   checkpoint_vars = c("mz_obj", "metadata"),
   expr = {
     cat("\n=== Step 1: Lipid Check ===\n")
-    cat("INFO: Checking lipids...")
+    cat("  INFO: Checking lipids...\n")
     # ignore blanks from mz-obj
-    blanks <- metadata$sample_name[metadata$type == "blank"]
-    df <- mz_obj[!mz_obj$sample_name %in% blanks, ]
+    blanks <- metadata$sample_name[metadata$sample_type == "blank"]
+    df <- mz_obj[, !names(mz_obj) %in% blanks]
     
     # list of missing samples
-    missing <- lipid_sanity_check(mz_obj, POLARITY, STEP1_INTENSITY)
+    missing <- lipid_sanity_check(df, POLARITY, STEP1_INTENSITY)
 
     # remove missing samples from mz_obj
-    # mz_obj <- ....
-    # cat("  After lipid check:", nrow(mz_obj), "features remaining\n")
+    if (length(missing) > 0){
+      cat("  Samples missing and removed:", paste(missing, collapse = ", "), "\n")
+    } else{
+      cat("  Samples missing and removed: None\n")
+    }
+    
+    mz_obj <- mz_obj[, !names(mz_obj) %in% missing]
+    cat("  After lipid check:", nrow(mz_obj), "features x", ncol(mz_obj) -1, 
+        "samples remaining\n")
     rm(df)
   }
 )

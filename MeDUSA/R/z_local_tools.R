@@ -9,9 +9,31 @@ local.dir_sep <- function() {
   dir_sep
 }
 
+local.set_run_name <- function(csv_path = NULL) {
+  default <- if (!is.null(csv_path)) {
+    tools::file_path_sans_ext(basename(csv_path))
+  } else {
+    as.character(Sys.Date())
+  }
+  
+  run_name <- if (interactive()) {
+    readline(paste0("Enter run name (press Enter for '", default, "'): "))
+  } else {
+    "run"
+  }
+  if (trimws(run_name) == "") run_name <- default
+  
+  run_name <- gsub("[^A-Za-z0-9_.-]", "_", trimws(run_name))
+  
+  options(medusa.run_name = run_name)
+  print(paste0("INFO: Output folder: output", local.dir_sep(), run_name))
+  invisible(run_name)
+}
+
 local.output_dir <- function() {
-  out <- paste0("output", local.dir_sep(), Sys.Date())
-  dir.create(file.path(getwd(), out), showWarnings = FALSE, recursive = T)
+  run_name <- getOption("medusa.run_name", default = "run")
+  out <- paste0("output", local.dir_sep(), Sys.Date(), local.dir_sep(), run_name)
+  dir.create(file.path(getwd(), out), showWarnings = FALSE, recursive = TRUE)
   out
 }
 
