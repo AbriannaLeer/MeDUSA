@@ -99,6 +99,9 @@ POLARITY <- tolower(readline(prompt = "Enter the polarity (pos/neg): "))
 # Step 0 — m/z rounding precision (decimals) before pivoting to wide format.
 MZ_ROUND_DIGITS <- 3
 
+# Step 1 - intensity cut-off default: > 5000
+STEP1_INTENSITY <- 5000
+
 # Step 7 — minimum intensity threshold.
 #   Package default positive mode 5000, negative mode 2000
 STEP7_MIN_INTENSITY <- if (POLARITY == "pos") 5000 else 2000
@@ -117,16 +120,16 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # FALSE = skip the step and load its checkpoint from disk
 # -----------------------------------------------------------------------------
 RUN_STEP_0  <- TRUE
-# RUN_STEP_1 <- TRUE 
-RUN_STEP_2  <- TRUE
-RUN_STEP_3  <- TRUE
-RUN_STEP_4  <- TRUE
-RUN_STEP_5 <- TRUE 
-RUN_STEP_6  <- TRUE
-RUN_STEP_7  <- TRUE
-RUN_STEP_8  <- TRUE
-RUN_STEP_9 <- TRUE
-RUN_STEP_10 <- TRUE
+RUN_STEP_1 <- TRUE 
+# RUN_STEP_2  <- TRUE
+# RUN_STEP_3  <- TRUE
+# RUN_STEP_4  <- TRUE
+# RUN_STEP_5 <- TRUE 
+# RUN_STEP_6  <- TRUE
+# RUN_STEP_7  <- TRUE
+# RUN_STEP_8  <- TRUE
+# RUN_STEP_9 <- TRUE
+# RUN_STEP_10 <- TRUE
 
 # make sure every pipeline run in reproducible, same 'random values' 
 RANDOM_SEED <- 1
@@ -300,18 +303,27 @@ run_or_load_step(
 # =============================================================================
 # STEP 1: Lipid Check
 # =============================================================================
-# run_or_load_step(
-#   step_id = "step1",
-#   stage_name = "Step 1: Lipid Check",
-#   enabled = RUN_STEP_1,
-#   checkpoint_vars = c("mz_obj", "metadata"),
-#   expr = {
-#     cat("\n=== Step 1: Lipid Check ===\n")
-      #cat("INFO: Checking lipids...")
-#     mz_obj <- lipid_sanity_check(mz_obj, POLARITY)
-#     cat("  After lipid check:", nrow(mz_obj), "features remaining\n")
-#   }
-# )
+run_or_load_step(
+  step_id = "step1",
+  stage_name = "Step 1: Lipid Check",
+  enabled = RUN_STEP_1,
+  checkpoint_vars = c("mz_obj", "metadata"),
+  expr = {
+    cat("\n=== Step 1: Lipid Check ===\n")
+    cat("INFO: Checking lipids...")
+    # ignore blanks from mz-obj
+    blanks <- metadata$sample_name[metadata$type == "blank"]
+    df <- mz_obj[!mz_obj$sample_name %in% blanks, ]
+    
+    # list of missing samples
+    missing <- lipid_sanity_check(mz_obj, POLARITY, STEP1_INTENSITY)
+
+    # remove missing samples from mz_obj
+    # mz_obj <- ....
+    # cat("  After lipid check:", nrow(mz_obj), "features remaining\n")
+    rm(df)
+  }
+)
 
 # =============================================================================
 # STEP 2: Quality Check

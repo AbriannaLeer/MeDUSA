@@ -18,7 +18,7 @@
 #' @param input_mz_obj \cr
 #'   DataFrame : Input MZ-Obj
 #'
-#' Dependencies : 
+#' Dependencies : dplyr, ggplot2
 #' @examples
 #' lipid_sanity_check(input_mz_obj) # Run the filter
 #' @return Returns an MZ-OBJ
@@ -26,18 +26,54 @@
 #' 
 
 lipid_sanity_check <- function(input_mz_obj, polarity) {
-  # get lipid m/z
+  # get target lipid m/z
   target_mz <- if (polarity == "pos") 760.5841 else 885.5499
+  # plot title
+  title_plot <- if (polarity == "pos") "PC 34:1" else "PI 38:4"
   
+  # see if rows match
+  get_matches <- function(target_mz, full_data, ppm = 5) {
+    matches <- full_data %>%
+      mutate(ppm_error = abs(mz - target_mz) / target_mz * 1e6) %>%
+      filter(ppm_error <= ppm)
+    if(nrow(matches) == 0) return(NULL)
+    return(matches)
+  }
+  
+  lipids <- lapply(target_mz, get_matches, full_data = input_mz_obj)
+  
+  # match includes ppm error
+  valid_lipids <- !sapply(lipids, is.null)
+  
+  found_table <- bind_rows(lapply(which(valid_lipids), function(i) {
+    hit <- lipids[[i]]
+    data.frame(
+      sample_name = hit$sample_name,
+      found_mz  = hit$mz,
+      intensity = hit$intensity,
+      ppm_error = hit$ppm_error
+    )
+  })) %>%
+    filter(intensity != 0, intensity >= int_limit)
+  
+  # get the missing samples from valid ones
+  samples <- unique(df$sample_name)
+  missing_samples <- sort(setdiff(samples, found_table$sample_name))
+  
+  # create lipid check plot
+  plot_lipid(found_table, missing_samples, title_plot)
+  
+  # return missing samples from mz-obj
+  return(missing_samples)
 }
 
 # *** Lipid Check Plot -----------------------------------------------------
 #' Run Lipid Check Plot
 #'
 #' @description
-#' The results during the lipid check will be visualized with two different line
-#' plots. 1: samples, intensity and ppm error, 2: missingness of the lipids in 
-#' the samples. Rows are removed from mz-obj where lipids are not shown.
+#' The results during the lipid check will be visualized within a line plot. 
+#' Plot: samples, intensity and ppm error & missingness shown
+#' Rows are removed from mz-obj where lipids are not shown.
 #'
 #' @param input_mz_obj \cr
 #'   DataFrame : Input MZ-Obj
@@ -49,9 +85,29 @@ lipid_sanity_check <- function(input_mz_obj, polarity) {
 #' @export
 
 plot_lipid <- function(input_mz_obj) {
+  # create text to list missing samples under the plot
+  missing_text <- paste(
+    sapply(split(missing_samples, ceiling(seq_along(missing_samples) / 4)),
+           paste, collapse = ", "),
+    collapse = "\n"
+  )
   
-  # line plot 1 - ppm error
+  plot <- ggplot(found_table, aes(x = sample_name, y = intensity, color = "Intensity", group = 1)) +
+    geom_line(linewidth = 0.8) +
+    geom_point(size = 3) +
+    geom_text(aes(label = round(ppm_error, 4)), vjust = -0.8, size = 2.5, 
+              show.legend = FALSE) +
+    scale_color_manual(values = c("Intensity" = "red")) +
+    labs(
+      x     = "Samples",
+      y     = "Intensity",
+      title = paste0("Lipid Check: ", title_plot),
+      color = "Legend",
+      caption = paste("Missing samples:", missing_text)
+    ) +
+    theme_bw() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), 
+          plot.caption = element_text(size = 8, hjust = 0))
   
-  # line plot 2 - missingness
-  
+  local.save_plot(paste("LipidCheck", title, polarity, sep = "-"), dim = plot_dim)
 }
