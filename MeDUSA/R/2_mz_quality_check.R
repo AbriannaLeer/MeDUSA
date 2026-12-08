@@ -130,9 +130,103 @@ mzmetrics_quality_plot <- function(mz_metrics, focus, title = F, plot_dim = c(8,
   local.save_plot(paste("QualityCheck", title, polarity, sep = "-"), dim = plot_dim)
 }
 
+# *** Metrics Quality Outliers -----------------------------------------------------
+#' Calculate possible outliers for all samples and per phenotype 
+#' 1.5 x IQR outlier calculation is used.
+#'
+#' @param qc \cr
+#'   DataFrame : from "MeDUSA::mz_quality_metrics"
+#' @param meta \cr
+#'   DataFrame : metadata object"
+#' @param polarity \cr
+#'   String : polarity set by user
+#' @examples
+#' mzmetrics_quality_outliers(qc, meta, polarity) # calculate outliers
+#' @return qc staatistics and outlier list 
+#' @export
+mzmetrics_quality_outliers <- function(qc, meta, polarity) {
+  # add outlier column to qc
+  qc$outlier <- FALSE
+  
+  # add phenotype to the statistics table
+  qc <- dplyr::left_join(qc, meta[c("sample_name", "phenotype")], by = c("name" = "sample_name"))
+  
+  metric_qc <- qc[, c("median_mz_10k", "n_peaks", "peaks_10k", "peaks_100k")]
+  
+  # calculate 1.5 x IQR statistics per metric
+  for (metric in colnames(metric_qc)) {
+    values <- qc[[metric]]
+    q1 <- quantile(values, 0.25, na.rm = TRUE)
+    q3 <- quantile(values, 0.75, na.rm = TRUE)
+    iqr <- IQR(values, na.rm =TRUE)
+    lower <- q1 - 1.5 * iqr
+    upper <- q3 + 1.5 * iqr
+    
+    outlier <- values < lower | values > upper
+    # change NA  to FALSE (no outlier)
+    outlier[is.na(outlier)] <- FALSE
+    # add outlier per sample for each metric to qc
+    qc[[paste0(metric, "_outlier")]] <- outlier
+    # at least one outlier for a metric 
+    qc$outlier <- qc$outlier | outlier
+    
+    # print list of outliers for this metric
+    out_list <- data.frame(name = qc$name, phenotype = qc$phenotype, value = values)[outlier, ]
+    cat("\n--- Outliers:", metric, "---\n")
+    if (nrow(out_list) > 0) {
+      print(out_list, row.names = FALSE)
+    } else {
+      cat("  none\n")
+    }
+  }
+  
+  # create list of all outliers
+  outliers <- qc[qc$outlier, ]
+  
+  # generate violin plots for all samples and for each phenotype
+  # if (plot) {
+  #   mzmetrics_quality_outlier_plot(qc, meta, polarity, per_phenotype = per_phenotype)
+  # }
+  
+  list(qc = qc, outliers = outliers)
+}
+
+# *** Metrics Quality Outliers Plot---------------------------------------------
+#' Plot the 1.5 x IQR statistics in violin plots
+#'
+#' @param qc \cr
+#'   DataFrame : from "MeDUSA::mz_quality_metrics"
+#' @param polarity \cr
+#'   String : polarity set by user
+#' @examples
+#' mzmetrics_outlier_plot(qc,  polarity) # plot all metrics and outliers
+#' @return violin plots
+#' @export
+mzmetrics_outlier_plot <- function(qc, polarity) {
+  # all samples
+  
+  # list of outliers for this metric
+  # out_list <- df[df$is_out, c("name", "phenotype", "value")]
+  # cat("\n--- Outliers:", metric, "---\n")
+  # if (nrow(out_list) > 0) {
+  #   print(out_list, row.names = FALSE)
+  # } else {
+  #   cat("  none\n")
+  # }
+  
+
+  # ggviolin(df, x = "All samples", y = "m/z", fill = "")
+  
+  # for each phenotype
+  # ggviolin(df, x = "Phenotypes", y = "m/z ", add = "jitter", color = "phenotype")
+  # ggviolin(df, x = "Phenotypes", y = "m/z", color = "black", fill = "white") +
+  #   geom_point(position = position_jitter(width = 0.2), color = "black", size = 1) +
+  #   theme_minimal()
+}
+
 # *** Metrics Quality Metadata Check -----------------------------------------------------
 #' Does the metadata seem ok
-#'
+#' 
 #' @description
 #' The metadata file is used to filter the mz_obj to easily identify samples by phenotype,
 #' type (i.e. blank/cell/media), filtered_out (blacklisting), or anything else that the user

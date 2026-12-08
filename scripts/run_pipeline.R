@@ -122,8 +122,8 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # TRUE  = run the step and save a checkpoint
 # FALSE = skip the step and load its checkpoint from disk
 # -----------------------------------------------------------------------------
-RUN_STEP_0  <- TRUE
-RUN_STEP_1 <- TRUE 
+RUN_STEP_0  <- FALSE
+RUN_STEP_1 <- FALSE
 RUN_STEP_2  <- TRUE
 # RUN_STEP_3  <- TRUE
 # RUN_STEP_4  <- TRUE
@@ -342,14 +342,26 @@ run_or_load_step(
   step_id = "step2",
   stage_name = "Step 2: Quality Check",
   enabled = RUN_STEP_2,
-  checkpoint_vars = c("mz_obj", "metadata", "qc"),
+  checkpoint_vars = c("mz_obj", "metadata", "qc", "qc_result"),
   expr = {
     cat("\n=== Step 2: Quality Check ===\n")
     
     mz_quality_meta_check(mz_obj, metadata)
     qc <- mz_quality_metrics(mz_obj, cores = 2)
-    mzmetrics_quality_plot_all(qc, polarity = POLARITY)
+    # mzmetrics_quality_plot_all(qc, polarity = POLARITY)
+    
+    # peaks with intensity > 10k 
+    df_filter <- mz_obj[, -1] # without mz column
+    df_filter[df_filter <= 10000] <- NA # intensities smaller then 10k are NA
+    qc$median_mz_10k <- apply(df_filter, 2, function(x) median(mz_obj$mz[!is.na(x)])) 
     print(head(qc))
+    
+    # outlier calculaton + violin plots (optional: boxplots)
+    # change per_phenotype = FALSE to TRUE for boxplots per phenotype
+    qc_result <- mzmetrics_quality_outliers(qc, metadata, polarity, per_phenotype = FALSE)
+    
+    # other future plots with calculated outliers
+    # mzmetrics_quality_outlier_plot(qc_res$qc, metadata, POLARITY, label = "all")
   }
 )
 
