@@ -356,12 +356,13 @@ run_or_load_step(
     qc$median_mz_10k <- apply(df_filter, 2, function(x) median(mz_obj$mz[!is.na(x)])) 
     print(head(qc))
     
-    # outlier calculaton + violin plots (optional: boxplots)
-    # change per_phenotype = FALSE to TRUE for boxplots per phenotype
-    qc_result <- mzmetrics_quality_outliers(qc, metadata, polarity, per_phenotype = FALSE)
+    # outlier calculation + violin plots (optional: boxplots per phenotype)
+    # change per_phenotype to TRUE for boxplots per phenotype
+    qc_result <- mzmetrics_quality_outliers(qc, metadata, POLARITY, per_phenotype = TRUE)
     
-    # other future plots with calculated outliers
-    # mzmetrics_quality_outlier_plot(qc_res$qc, metadata, POLARITY, label = "all")
+    # *other future plots with calculated outliers*
+    # mzmetrics_quality_outlier_plot(qc_result$qc, metadata, POLARITY)
+    rm(df_filter)
   }
 )
 

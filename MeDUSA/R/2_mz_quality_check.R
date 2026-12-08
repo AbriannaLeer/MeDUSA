@@ -144,7 +144,7 @@ mzmetrics_quality_plot <- function(mz_metrics, focus, title = F, plot_dim = c(8,
 #' mzmetrics_quality_outliers(qc, meta, polarity) # calculate outliers
 #' @return qc staatistics and outlier list 
 #' @export
-mzmetrics_quality_outliers <- function(qc, meta, polarity) {
+mzmetrics_quality_outliers <- function(qc, meta, polarity, per_phenotype = FALSE, plot = TRUE) {
   # add outlier column to qc
   qc$outlier <- FALSE
   
@@ -176,7 +176,7 @@ mzmetrics_quality_outliers <- function(qc, meta, polarity) {
     if (nrow(out_list) > 0) {
       print(out_list, row.names = FALSE)
     } else {
-      cat("  none\n")
+      cat("  none\n\n")
     }
   }
   
@@ -184,9 +184,9 @@ mzmetrics_quality_outliers <- function(qc, meta, polarity) {
   outliers <- qc[qc$outlier, ]
   
   # generate violin plots for all samples and for each phenotype
-  # if (plot) {
-  #   mzmetrics_quality_outlier_plot(qc, meta, polarity, per_phenotype = per_phenotype)
-  # }
+  if (plot) {
+    mzmetrics_outlier_plot(qc, polarity, per_phenotype = per_phenotype)
+  }
   
   list(qc = qc, outliers = outliers)
 }
@@ -202,26 +202,59 @@ mzmetrics_quality_outliers <- function(qc, meta, polarity) {
 #' mzmetrics_outlier_plot(qc,  polarity) # plot all metrics and outliers
 #' @return violin plots
 #' @export
-mzmetrics_outlier_plot <- function(qc, polarity) {
-  # all samples
+mzmetrics_outlier_plot <- function(qc, polarity, per_phenotype = FALSE) {
+  metrics <- c("median_mz_10k", "n_peaks", "peaks_10k", "peaks_100k")
   
-  # list of outliers for this metric
-  # out_list <- df[df$is_out, c("name", "phenotype", "value")]
-  # cat("\n--- Outliers:", metric, "---\n")
-  # if (nrow(out_list) > 0) {
-  #   print(out_list, row.names = FALSE)
-  # } else {
-  #   cat("  none\n")
-  # }
+  # long format: one row per sample x metric
+  df <- tidyr::pivot_longer(qc[c("name", "phenotype", metrics)], dplyr::all_of(metrics),
+                            names_to = "metric", values_to = "value")
   
-
-  # ggviolin(df, x = "All samples", y = "m/z", fill = "")
+  cat(" Generating violin plots...\n")
   
-  # for each phenotype
-  # ggviolin(df, x = "Phenotypes", y = "m/z ", add = "jitter", color = "phenotype")
-  # ggviolin(df, x = "Phenotypes", y = "m/z", color = "black", fill = "white") +
-  #   geom_point(position = position_jitter(width = 0.2), color = "black", size = 1) +
-  #   theme_minimal()
+  # outlier hits in long format 
+  hits <- tidyr::pivot_longer(qc[c("name", paste0(metrics, "_outlier"))],
+                               -name, names_to = "metric", values_to = "is_out")
+  hits$metric <- sub("_outlier$", "", hits$metric)
+  
+  df <- dplyr::left_join(df, hits, by = c("name", "metric"))
+  
+  # dot colour: phenotype, or "Outlier"
+  df$point_col <- ifelse(df$is_out %in% TRUE, "Outlier", df$phenotype)
+  phenos <- sort(unique(df$phenotype))
+  pal <- c(stats::setNames(grDevices::hcl.colors(length(phenos), "Dark 3"), phenos),
+           Outlier = "black")
+  
+  p <- ggpubr::ggviolin(df, x = "metric", y = "value",
+                        fill = "white",
+                        facet.by = "metric", scales = "free", legend = "right",
+                        title = paste("QC Metrics Outliers -", polarity),
+                        xlab = FALSE, ylab = FALSE) +
+    ggplot2::geom_point(ggplot2::aes(color = point_col), size = 2, na.rm = TRUE,
+                        position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1)) +
+    ggplot2::scale_color_manual(values = pal, name = "Phenotype") +
+    ggplot2::theme(strip.background = ggplot2::element_blank(),  
+                   strip.text       = ggplot2::element_blank())
+  print(p)
+  
+  if(per_phenotype){
+    cat(" Generating box plots...\n")
+    p2 <- ggpubr::ggboxplot(df, x = "phenotype", y = "value",
+                            fill = "phenotype", palette = unname(pal[phenos]), alpha = 0.4,
+                            outlier.shape = NA,
+                            facet.by = "metric", scales = "free",
+                            title = paste("QC Metrics Outliers per Phenotype -", polarity),
+                            xlab = FALSE, ylab = FALSE) +
+      ggplot2::geom_point(ggplot2::aes(color = point_col), size = 2, na.rm = TRUE,
+                          position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1)) +
+      ggplot2::scale_color_manual(values = pal, name = "Phenotype") +
+      ggplot2::guides(fill = "none", color = ggplot2::guide_legend(ncol = 1)) +
+      ggplot2::theme(strip.background = ggplot2::element_blank()) +
+      ggpubr::rotate_x_text(45)
+    
+    print(p2)
+  }
+  
+  rm(df)
 }
 
 # *** Metrics Quality Metadata Check -----------------------------------------------------
