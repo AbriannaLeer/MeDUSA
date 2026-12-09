@@ -29,7 +29,7 @@
 #' null (only plots)
 #' @export
 mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype", 
-                               plot_title = "PCA", sample_blacklist = c(), polarity) {
+                               plot_title = "PCA", sample_blacklist = c(), polarity, biplot = FALSE) {
 
   mz_data <- as.matrix(input_mzlog_obj[, -which(names(input_mzlog_obj) == "mz")])
   rownames(mz_data) <- input_mzlog_obj$mz
@@ -46,8 +46,6 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
   meta_subset <- metadata[match(plot_df$sample_name, metadata$sample_name), ]
   plot_df[[qual_col]] <- meta_subset[[qual_col]]
   
-  plot_df$title <- plot_title   # used for the grey title bar
-  
   ggplot(plot_df, aes(x = PC1, y = PC2,
                       colour = .data[[qual_col]], fill = .data[[qual_col]])) +
     # filled, transparent 95% ellipses
@@ -58,7 +56,6 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
     geom_vline(xintercept = 0, linetype = "dashed") +
     # points with coloured fill and black outline
     geom_point(shape = 21, size = 2.5, colour = "black", stroke = 0.3) +
-    facet_wrap(~ title) +
     labs(
       x = paste0("PCA1 (", round(var_explained[1] * 100, 1), "%)"),
       y = paste0("PCA2 (", round(var_explained[2] * 100, 1), "%)"),
@@ -66,15 +63,44 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
     ) +
     theme_bw() +
     theme(
-      panel.grid       = element_blank(),
-      strip.background = element_rect(fill = "grey85", colour = "black"),
-      strip.text       = element_text(face = "bold", size = 14),
       axis.title       = element_text(face = "bold"),
       legend.title     = element_text(face = "bold"),
       legend.position  = "right"
     )
 
   local.save_plot(paste(plot_title, polarity, sep = "-"))
+  
+  # scree plot - Top 10 PCs
+  n_pc <- min(10, length(var_explained))
+  scree_df <- data.frame(
+    PC  = factor(paste0("PC", 1:n_pc), levels = paste0("PC", 1:n_pc)),
+    var = var_explained[1:n_pc] * 100
+  )
+  
+  p_scree <- ggplot(scree_df, aes(x = PC, y = var, group = 1)) +
+    geom_col(fill = "lightblue") +
+    geom_point() +
+    geom_line() +
+    geom_text(aes(label = paste0(round(var, 1), "%")), vjust = -0.8, size = 3) +
+    labs(title = "Scree plot", x = "Dimensions", y = "Variance explained (%)") +
+    theme_bw()
+  local.save_plot(paste(plot_title, "screeplot", polarity, sep = "-"),  plot = p_scree)
+  
+  # biplot - top 20 m/z for volcano and welch
+  if (biplot) {
+    p_bi <- factoextra::fviz_pca_biplot(pca_res,
+                                               habillage = plot_df[[qual_col]],
+                                               addEllipses = TRUE, ellipse.level = 0.95,
+                                               select.var = list(contrib = 20),
+                                               label = "var", repel = TRUE,
+                                               col.var = "darkred",
+                                               legend.title = "Phenotype", title = "")
+    local.save_plot(paste(plot_title, "biplot", polarity, sep = "-"),  plot = p_bi)
+  }
+  
+  # loading score
+  #p_load <- 
+  # local.save_plot(paste(plot_title, polarity, sep = "-"),  plot = p_load)
 }
 # *** Welch [T-Test] -----------------------------------------------------
 #' MZLOG-OBJ T-Test

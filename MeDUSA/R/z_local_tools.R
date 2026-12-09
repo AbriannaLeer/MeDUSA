@@ -49,7 +49,8 @@ local.mz_log_removed_rows <- function(in_mz, out_mz, method) {
   return(list("mz_before" = mz_before, "mz_after" = mz_after, "mz_removed" = mz_removed))
 }
 
-local.save_plot <- function(plot_name, output_dir = local.output_dir(), dim = c(8, 8)) {
+local.save_plot <- function(plot_name, output_dir = local.output_dir(), dim = c(8, 8), 
+                            plot = ggplot2::last_plot()) {
   ggplot2::ggsave(
     filename = paste0(output_dir, local.dir_sep(), plot_name, ".png"),
     height = dim[1],

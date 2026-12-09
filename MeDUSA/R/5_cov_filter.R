@@ -137,7 +137,6 @@ mz_filter_cv <- function(input_mz_obj, min_samples = 10, threshold_cv = 50,
 #' 
 #' @export
 plot_cv <- function(mz_obj_cv, threshold_presence, threshold_cv,  title = title) {
-  print("INFO: Generating html plot.")
   # df_cov <- mz_obj_cv %>% filter(cov != "nc") %>%
   #   dplyr::mutate(cov = as.numeric(cov))
   df_cov <- mz_obj_cv %>%
@@ -351,8 +350,6 @@ plot_cv <- function(mz_obj_cv, threshold_presence, threshold_cv,  title = title)
   # view plot 
   # fig <- readRDS("path/to/Cv_presence_vs_mz.rds")
   # fig
-  
-  fig
 }
 
 

@@ -122,16 +122,16 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # TRUE  = run the step and save a checkpoint
 # FALSE = skip the step and load its checkpoint from disk
 # -----------------------------------------------------------------------------
-RUN_STEP_0  <- FALSE
-RUN_STEP_1 <- FALSE
+RUN_STEP_0  <- TRUE
+RUN_STEP_1 <- TRUE
 RUN_STEP_2  <- TRUE
-# RUN_STEP_3  <- TRUE
-# RUN_STEP_4  <- TRUE
-# RUN_STEP_5 <- TRUE 
-# RUN_STEP_6  <- TRUE
-# RUN_STEP_7  <- TRUE
-# RUN_STEP_8  <- TRUE
-# RUN_STEP_9 <- TRUE
+RUN_STEP_3  <- TRUE
+RUN_STEP_4  <- TRUE
+RUN_STEP_5 <- TRUE
+RUN_STEP_6  <- TRUE
+RUN_STEP_7  <- TRUE
+RUN_STEP_8  <- TRUE
+RUN_STEP_9 <- TRUE
 # RUN_STEP_10 <- TRUE
 
 # make sure every pipeline run in reproducible, same 'random values' 
@@ -158,15 +158,25 @@ metadata$sample_name <- paste0(POLARITY, "_", metadata$sample_name)
 # Choosing phenotypes for volcano comparison (exactly 2 phenotypes)
 # =============================================================================
 PHENOTYPES <- unique(metadata$phenotype[metadata$sample_type != "blank"])
-cat("Your phenotypes are: ", paste(PHENOTYPES, collapse = ", "), "\n")
 
 # Loop to choose phenotypes again
 chosen <- FALSE
-while (chosen != TRUE) {
+while (!chosen) {
+  cat("\nAvailable phenotypes: ", paste(PHENOTYPES, collapse = ", "), "\n")
   PHENO_A <- readline(prompt = "Choose first phenotype for volcano: ")
   PHENO_B <- readline(prompt = "Choose second phenotype for volcano: ")
-  cat("Your chosen phenotypes are ", PHENO_A, " and ", PHENO_B)
-  answer <- tolower(readline(prompt = "Continue with chosen phenotypes (y/n)? "))
+  # check phenotypes
+  if (!all(c(PHENO_A, PHENO_B) %in% PHENOTYPES)){
+    cat("One or both phenotypes are not present. Choose again from the list.")
+    next
+  }
+  if (PHENO_A == PHENO_B) {
+    cat("Choose two different phenotypes.\n")
+    next
+  }
+  
+  cat("Your chosen phenotypes are ", PHENO_A, " and ", PHENO_B, "\n")
+  answer <- tolower(readline(prompt = "Continue with chosen phenotypes [y/n]? "))
   if (answer == "y") {
     chosen <- TRUE
     } 
@@ -348,7 +358,7 @@ run_or_load_step(
     
     mz_quality_meta_check(mz_obj, metadata)
     qc <- mz_quality_metrics(mz_obj, cores = 2)
-    # mzmetrics_quality_plot_all(qc, polarity = POLARITY)
+    mzmetrics_quality_plot_all(qc, polarity = POLARITY)
     
     # peaks with intensity > 10k 
     df_filter <- mz_obj[, -1] # without mz column
@@ -358,10 +368,13 @@ run_or_load_step(
     
     # outlier calculation + violin plots (optional: boxplots per phenotype)
     # change per_phenotype to TRUE for boxplots per phenotype
-    qc_result <- mzmetrics_quality_outliers(qc, metadata, POLARITY, per_phenotype = TRUE)
+    qc_result <- mzmetrics_quality_outliers(qc, metadata, per_phenotype = TRUE)
     
     # *other future plots with calculated outliers*
     # mzmetrics_quality_outlier_plot(qc_result$qc, metadata, POLARITY)
+    
+    # remove outliers
+    # remove <- readline(prompt = "Remove outliers [y/n] ?)
     rm(df_filter)
   }
 )
@@ -508,6 +521,7 @@ run_or_load_step(
 
     # Drop the (now redundant) wide pre-normalization matrix
     rm(mz_obj)
+    rm(mzLong) # create again with mzLog
     gc(full = TRUE)
   }
 )
@@ -519,24 +533,27 @@ run_or_load_step(
   step_id = "step9",
   stage_name = "Step 9: Volcano Analysis",
   enabled = RUN_STEP_9,
-  checkpoint_vars = c("metadata", "mzLong", "mzLog", "welch", "fold", "volcano"),
+  checkpoint_vars = c("metadata", "mzLog", "welch", "fold", "volcano"),
   expr = {
     cat("\n=== Step 9: Volcano Analysis ===\n")
 
     phenoA_data <- mztools_filter(mzLog, metadata, PHENO_A)
     phenoB_data <- mztools_filter(mzLog, metadata, PHENO_B)
     
+    # PCA all features
+    mzlog_analysis_pca(mzLog, metadata, plot_title = "PCA_All_Features", polarity = POLARITY, biplot = FALSE)
+    
     # Welch t-test & PCA on significant features
     welch <- mzlog_analysis_welch(phenoA_data, phenoB_data, cores = 2)
     cat("  Significant features (Welch):", sum(welch$p_05), "\n")
-    mzlog_analysis_pca(mzLog[welch$p_05, ], metadata, plot_title = "PCA_Welch", polarity = POLARITY)
+    mzlog_analysis_pca(mzLog[welch$p_05, ], metadata, plot_title = "PCA_Welch", polarity = POLARITY, biplot = TRUE)
 
     # Fold change
     fold <- mzlog_analysis_fold(phenoA_data, phenoB_data)
 
     # Volcano plot & PCA on volcano hits
     volcano <- plot_volcano(welch, fold, title = paste("VolcanoPlot", polarity = POLARITY, sep = "-"))
-    mzlog_analysis_pca(mzLog[volcano$diff != "NONE", ], metadata, plot_title = "PCA_Volcano", polarity = POLARITY)
+    mzlog_analysis_pca(mzLog[volcano$diff != "NONE", ], metadata, plot_title = "PCA_Volcano", polarity = POLARITY, biplot = TRUE)
 
     rm(phenoA_data, phenoB_data)
     gc(full = TRUE)
@@ -551,7 +568,7 @@ run_or_load_step(
   stage_name = "Step 10: Compound Identification",
   enabled = RUN_STEP_10,
   checkpoint_vars = c(
-    "metadata", "mzLong", "mzLog",
+    "metadata", "mzLog",
     "welch", "fold", "volcano", "sig_mz", "hmdb_hits", "lipid_hits"
   ),
   expr = {

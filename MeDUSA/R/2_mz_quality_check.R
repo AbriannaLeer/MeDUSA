@@ -138,13 +138,11 @@ mzmetrics_quality_plot <- function(mz_metrics, focus, title = F, plot_dim = c(8,
 #'   DataFrame : from "MeDUSA::mz_quality_metrics"
 #' @param meta \cr
 #'   DataFrame : metadata object"
-#' @param polarity \cr
-#'   String : polarity set by user
 #' @examples
-#' mzmetrics_quality_outliers(qc, meta, polarity) # calculate outliers
+#' mzmetrics_quality_outliers(qc, meta) # calculate outliers
 #' @return qc staatistics and outlier list 
 #' @export
-mzmetrics_quality_outliers <- function(qc, meta, polarity, per_phenotype = FALSE, plot = TRUE) {
+mzmetrics_quality_outliers <- function(qc, meta, per_phenotype = FALSE, plot = TRUE) {
   # add outlier column to qc
   qc$outlier <- FALSE
   
@@ -185,7 +183,7 @@ mzmetrics_quality_outliers <- function(qc, meta, polarity, per_phenotype = FALSE
   
   # generate violin plots for all samples and for each phenotype
   if (plot) {
-    mzmetrics_outlier_plot(qc, polarity, per_phenotype = per_phenotype)
+    mzmetrics_outlier_plot(qc, per_phenotype = per_phenotype)
   }
   
   list(qc = qc, outliers = outliers)
@@ -196,13 +194,11 @@ mzmetrics_quality_outliers <- function(qc, meta, polarity, per_phenotype = FALSE
 #'
 #' @param qc \cr
 #'   DataFrame : from "MeDUSA::mz_quality_metrics"
-#' @param polarity \cr
-#'   String : polarity set by user
 #' @examples
-#' mzmetrics_outlier_plot(qc,  polarity) # plot all metrics and outliers
+#' mzmetrics_outlier_plot(qc, per_phenotype = FALSE) # plot all metrics and outliers
 #' @return violin plots
 #' @export
-mzmetrics_outlier_plot <- function(qc, polarity, per_phenotype = FALSE) {
+mzmetrics_outlier_plot <- function(qc, per_phenotype = FALSE) {
   metrics <- c("median_mz_10k", "n_peaks", "peaks_10k", "peaks_100k")
   
   # long format: one row per sample x metric
@@ -227,31 +223,30 @@ mzmetrics_outlier_plot <- function(qc, polarity, per_phenotype = FALSE) {
   p <- ggpubr::ggviolin(df, x = "metric", y = "value",
                         fill = "white",
                         facet.by = "metric", scales = "free", legend = "right",
-                        title = paste("QC Metrics Outliers -", polarity),
+                        title = paste("Violin plot - All samples"),
                         xlab = FALSE, ylab = FALSE) +
     ggplot2::geom_point(ggplot2::aes(color = point_col), size = 2, na.rm = TRUE,
                         position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1)) +
     ggplot2::scale_color_manual(values = pal, name = "Phenotype") +
     ggplot2::theme(strip.background = ggplot2::element_blank(),  
                    strip.text       = ggplot2::element_blank())
-  print(p)
+  local.save_plot("ViolinPlot")
   
   if(per_phenotype){
     cat(" Generating box plots...\n")
     p2 <- ggpubr::ggboxplot(df, x = "phenotype", y = "value",
                             fill = "phenotype", palette = unname(pal[phenos]), alpha = 0.4,
                             outlier.shape = NA,
-                            facet.by = "metric", scales = "free",
-                            title = paste("QC Metrics Outliers per Phenotype -", polarity),
+                            facet.by = "metric", scales = "free", legend = "right",
+                            title = paste("Boxplot per Phenotype"),
                             xlab = FALSE, ylab = FALSE) +
       ggplot2::geom_point(ggplot2::aes(color = point_col), size = 2, na.rm = TRUE,
                           position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1)) +
       ggplot2::scale_color_manual(values = pal, name = "Phenotype") +
-      ggplot2::guides(fill = "none", color = ggplot2::guide_legend(ncol = 1)) +
+      ggplot2::guides(fill = "none") +
       ggplot2::theme(strip.background = ggplot2::element_blank()) +
       ggpubr::rotate_x_text(45)
-    
-    print(p2)
+    local.save_plot("BoxPlot")
   }
   
   rm(df)

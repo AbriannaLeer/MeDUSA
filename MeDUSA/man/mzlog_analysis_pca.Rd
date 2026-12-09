@@ -10,7 +10,8 @@ mzlog_analysis_pca(
   qual_col = "phenotype",
   plot_title = "PCA",
   sample_blacklist = c(),
-  polarity
+  polarity,
+  biplot = FALSE
 )
 }
 \arguments{
