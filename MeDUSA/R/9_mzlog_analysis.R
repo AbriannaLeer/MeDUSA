@@ -29,7 +29,8 @@
 #' null (only plots)
 #' @export
 mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype", 
-                               plot_title = "PCA", sample_blacklist = c(), polarity, biplot = FALSE) {
+                               plot_title = "PCA", sample_blacklist = c(), polarity, biplot = FALSE, 
+                               loading = FALSE) {
 
   mz_data <- as.matrix(input_mzlog_obj[, -which(names(input_mzlog_obj) == "mz")])
   rownames(mz_data) <- input_mzlog_obj$mz
@@ -86,7 +87,7 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
     theme_bw()
   local.save_plot(paste(plot_title, "screeplot", polarity, sep = "-"),  plot = p_scree)
   
-  # biplot - top 20 m/z for volcano and welch
+  # biplot - top 20 m/z for welch and volcano
   if (biplot) {
     p_bi <- factoextra::fviz_pca_biplot(pca_res,
                                                habillage = plot_df[[qual_col]],
@@ -97,10 +98,13 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
                                                legend.title = "Phenotype", title = "")
     local.save_plot(paste(plot_title, "biplot", polarity, sep = "-"),  plot = p_bi)
   }
-  
-  # loading score
-  #p_load <- 
-  # local.save_plot(paste(plot_title, polarity, sep = "-"),  plot = p_load)
+   
+  # loading score plot - top 20 m/z for welch and volcano
+  if (loading) {
+    p_load <- factoextra::fviz_pca_var(pca_res, select.var = list(contrib = 20),
+                                       repel = TRUE, col.var = "contrib")
+    local.save_plot(paste(plot_title, "loading_score", polarity, sep = "-"),  plot = p_load)
+  }
 }
 # *** Welch [T-Test] -----------------------------------------------------
 #' MZLOG-OBJ T-Test

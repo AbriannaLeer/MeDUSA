@@ -93,7 +93,6 @@ mz_filter_cv <- function(input_mz_obj, min_samples = 10, threshold_cv = 50,
   
   if (plot) {
     fig <- plot_cv(cov, threshold_presence, threshold_cv, title)
-    print(fig)   # shown in rstudio viewer (in current session)
     
     # save the plot as html file for later viewing and sharing
     # comment out line 343-349 last section in in plot_cv()!
@@ -347,9 +346,8 @@ plot_cv <- function(mz_obj_cv, threshold_presence, threshold_cv,  title = title)
 
   file_name <- paste0(output_dir, local.dir_sep(), title, ".rds")
   saveRDS(fig, file_name)
-  # view plot 
-  # fig <- readRDS("path/to/Cv_presence_vs_mz.rds")
-  # fig
+  
+  fig
 }
 
 

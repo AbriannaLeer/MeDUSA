@@ -105,6 +105,9 @@ MZ_ROUND_DIGITS <- 3
 # Step 1 - intensity cut-off default: > 5000
 STEP1_INTENSITY <- 5000
 
+# Step 2 - optional outliers per phenotype boxplots
+PERPHENOTYPE <- TRUE
+
 # Step 7 — minimum intensity threshold.
 #   Package default positive mode 5000, negative mode 2000
 STEP7_MIN_INTENSITY <- if (POLARITY == "pos") 5000 else 2000
@@ -331,16 +334,17 @@ run_or_load_step(
     # list of missing samples
     missing <- lipid_sanity_check(df, POLARITY, STEP1_INTENSITY)
 
-    # remove missing samples from mz_obj
+    # remove missing samples from mz_obj and metadata
     if (length(missing) > 0){
       cat("  Samples missing and removed:", paste(missing, collapse = ", "), "\n")
+      mz_obj <- mz_obj[, !names(mz_obj) %in% missing]
+      metadata <- metadata[!metadata$sample_name %in% missing, ]
+      cat("  After lipid check:", nrow(mz_obj), "features x", ncol(mz_obj) -1, 
+          "samples remaining\n")
     } else{
       cat("  Samples missing and removed: None\n")
     }
     
-    mz_obj <- mz_obj[, !names(mz_obj) %in% missing]
-    cat("  After lipid check:", nrow(mz_obj), "features x", ncol(mz_obj) -1, 
-        "samples remaining\n")
     rm(df)
   }
 )
@@ -367,14 +371,23 @@ run_or_load_step(
     print(head(qc))
     
     # outlier calculation + violin plots (optional: boxplots per phenotype)
-    # change per_phenotype to TRUE for boxplots per phenotype
-    qc_result <- mzmetrics_quality_outliers(qc, metadata, per_phenotype = TRUE)
+    qc_result <- mzmetrics_quality_outliers(qc, metadata, PERPHENOTYPE)
     
     # *other future plots with calculated outliers*
     # mzmetrics_quality_outlier_plot(qc_result$qc, metadata, POLARITY)
     
-    # remove outliers
-    # remove <- readline(prompt = "Remove outliers [y/n] ?)
+    # optional: remove outliers
+    remove <- tolower(readline(prompt = "Remove outliers [y/n]? "))
+    if (remove == "y") {
+      outlier_samples <- unique(qc_result$outliers$name)
+      cat("  Removing", length(outlier_samples), "outlier samples:", paste(outlier_samples, collapse = ", "), "\n")
+      # remove columns from mz_obj
+      mz_obj <- mz_obj[, !(colnames(mz_obj) %in% outlier_samples)]
+      
+      # remove rows from metadata
+      metadata <- metadata[!(metadata$sample_name %in% outlier_samples), ]
+    }
+    
     rm(df_filter)
   }
 )
@@ -541,19 +554,22 @@ run_or_load_step(
     phenoB_data <- mztools_filter(mzLog, metadata, PHENO_B)
     
     # PCA all features
-    mzlog_analysis_pca(mzLog, metadata, plot_title = "PCA_All_Features", polarity = POLARITY, biplot = FALSE)
+    mzlog_analysis_pca(mzLog, metadata, plot_title = "PCA_All_Features", polarity = POLARITY, biplot = FALSE, 
+                       loading = FALSE)
     
     # Welch t-test & PCA on significant features
     welch <- mzlog_analysis_welch(phenoA_data, phenoB_data, cores = 2)
     cat("  Significant features (Welch):", sum(welch$p_05), "\n")
-    mzlog_analysis_pca(mzLog[welch$p_05, ], metadata, plot_title = "PCA_Welch", polarity = POLARITY, biplot = TRUE)
+    mzlog_analysis_pca(mzLog[welch$p_05, ], metadata, plot_title = "PCA_Welch", polarity = POLARITY, biplot = TRUE, 
+                       loading = TRUE)
 
     # Fold change
     fold <- mzlog_analysis_fold(phenoA_data, phenoB_data)
 
     # Volcano plot & PCA on volcano hits
     volcano <- plot_volcano(welch, fold, title = paste("VolcanoPlot", polarity = POLARITY, sep = "-"))
-    mzlog_analysis_pca(mzLog[volcano$diff != "NONE", ], metadata, plot_title = "PCA_Volcano", polarity = POLARITY, biplot = TRUE)
+    mzlog_analysis_pca(mzLog[volcano$diff != "NONE", ], metadata, plot_title = "PCA_Volcano", polarity = POLARITY, biplot = TRUE,
+                       loading = TRUE)
 
     rm(phenoA_data, phenoB_data)
     gc(full = TRUE)

@@ -11,7 +11,8 @@ mzlog_analysis_pca(
   plot_title = "PCA",
   sample_blacklist = c(),
   polarity,
-  biplot = FALSE
+  biplot = FALSE,
+  loading = FALSE
 )
 }
 \arguments{
