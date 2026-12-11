@@ -88,16 +88,16 @@ if (requireNamespace("future", quietly = TRUE)) {
 # =============================================================================
 
 # Path to your CSV file (wide format: mz first column, sample_name columns and intensity values)
-CSV_FILE <- readline(prompt = "Enter your path to CSV file: ")
+CSV_FILE <- readline(prompt = "  Enter your path to CSV file: ")
 
 # create output folder name for run
 local.set_run_name(CSV_FILE)
 
 # Path to your metadata file (long format with columns: sample_name, sample_type, phenotype, filtered_out, polarity)
-METADATA <- readline(prompt = "Enter your path to metadata file: ")
+METADATA <- readline(prompt = "  Enter your path to metadata file: ")
 
 # Polarity prefix to add to sample names ("pos" or "neg")
-POLARITY <- tolower(readline(prompt = "Enter the polarity [pos/neg]: "))
+POLARITY <- tolower(readline(prompt = "  Enter the polarity [pos/neg]: "))
 
 # Step 0 — m/z rounding precision (decimals) before pivoting to wide format.
 MZ_ROUND_DIGITS <- 3
@@ -153,7 +153,10 @@ SUBSAMPLE_SEED <- 1
 # =============================================================================
 
 metadata <- read.csv(METADATA, stringsAsFactors = FALSE)
-metadata <- metadata[metadata$polarity == POLARITY, ]
+if (length(metadata$polarity) > 0 ){
+  metadata <- metadata[metadata$polarity == POLARITY, ]
+}
+
 # match metadata sample names to mz_obj columns (both get the polarity prefix!)
 metadata$sample_name <- paste0(POLARITY, "_", metadata$sample_name)
 
@@ -161,25 +164,25 @@ metadata$sample_name <- paste0(POLARITY, "_", metadata$sample_name)
 # Choosing phenotypes for volcano comparison (exactly 2 phenotypes)
 # =============================================================================
 PHENOTYPES <- unique(metadata$phenotype[metadata$sample_type != "blank"])
-
+PHENOTYPES_check <- tolower(PHENOTYPES)
 # Loop to choose phenotypes again
 chosen <- FALSE
 while (!chosen) {
-  cat("\nAvailable phenotypes: ", paste(PHENOTYPES, collapse = ", "), "\n")
-  PHENO_A <- readline(prompt = "Choose first phenotype for volcano: ")
-  PHENO_B <- readline(prompt = "Choose second phenotype for volcano: ")
+  cat("\n  Available phenotypes: ", paste(PHENOTYPES, collapse = ", "), "\n")
+  PHENO_A <- tolower(readline(prompt = "  Choose first phenotype for volcano: "))
+  PHENO_B <- tolower(readline(prompt = "  Choose second phenotype for volcano: "))
   # check phenotypes
   if (!all(c(PHENO_A, PHENO_B) %in% PHENOTYPES)){
-    cat("One or both phenotypes are not present. Choose again from the list.")
+    cat("  One or both phenotypes are not present. Choose again from the list.")
     next
   }
   if (PHENO_A == PHENO_B) {
-    cat("Choose two different phenotypes.\n")
+    cat("  Choose two different phenotypes.\n")
     next
   }
   
-  cat("Your chosen phenotypes are ", PHENO_A, " and ", PHENO_B, "\n")
-  answer <- tolower(readline(prompt = "Continue with chosen phenotypes [y/n]? "))
+  cat("  Your chosen phenotypes are ", PHENO_A, " and ", PHENO_B, "\n")
+  answer <- tolower(readline(prompt = "  Continue with chosen phenotypes [y/n]? "))
   if (answer == "y") {
     chosen <- TRUE
     } 
@@ -329,7 +332,7 @@ run_or_load_step(
     
     answ <- FALSE
     while (!answ) {
-      PPM_input <- readline(prompt = "Choose ppm error [press 'Enter' for default: 5]: ")
+      PPM_input <- readline(prompt = "  Choose ppm error [press 'Enter' for default: 5]: ")
       
       if (PPM_input == "") {            
         PPM <- 5
@@ -346,12 +349,12 @@ run_or_load_step(
       
     cat("  INFO: Checking lipid...\n")
     # list of missing lipid in samples
-    missing <- lipid_sanity_check(df, POLARITY, STEP1_INTENSITY, PPM)
+    missing <- lipid_sanity_check(mz_obj, metadata, POLARITY, STEP1_INTENSITY, PPM)
 
     # remove missing samples from mz_obj and metadata
     if (length(missing) > 0){
       cat("  Samples missing lipid:", paste(missing, collapse = ", "), "\n")
-      remove <- tolower(readline(prompt = "  \nRemove samples [y/n]? "))
+      remove <- tolower(readline(prompt = "  Remove samples [y/n]? "))
       if (remove == "y") {
         cat("  \nRemoving", length(missing), "samples...\n")
         # remove columns from mz_obj
@@ -360,15 +363,13 @@ run_or_load_step(
         # remove rows from metadata
         metadata <- metadata[!metadata$sample_name %in% missing, ]
       } else{
-        cat("  \nNo samples removed.\n")
+        cat("  No samples removed.\n")
       }
     } else{
       cat("  No samples missing lipid.\n")
     }
     cat("  After lipid check:", nrow(mz_obj), "features x", ncol(mz_obj) -1, 
         "samples remaining\n")
-    
-    rm(df)
   }
 )
 
@@ -637,6 +638,9 @@ run_or_load_step(
     }
   }
 )
+
+# save filtered file (mzLog) in output folder
+write.csv(mzLog, file.path(out_dir, "result_medusa.csv"), row.names = FALSE)
 
 cat("\n=== Pipeline complete! ===\n")
 
