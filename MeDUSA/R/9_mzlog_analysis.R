@@ -66,7 +66,11 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
     theme(
       axis.title       = element_text(face = "bold"),
       legend.title     = element_text(face = "bold"),
-      legend.position  = "right"
+      legend.position  = "right",
+      panel.grid.major = element_blank(),
+      panel.grid.minor = element_blank(),
+      panel.border = element_blank(), 
+      axis.line = element_line(colour = "black")
     )
 
   local.save_plot(paste(plot_title, polarity, sep = "-"))
@@ -84,7 +88,11 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
     geom_line() +
     geom_text(aes(label = paste0(round(var, 1), "%")), vjust = -0.8, size = 3) +
     labs(title = "Scree plot", x = "Dimensions", y = "Variance explained (%)") +
-    theme_bw()
+    theme_bw() +
+    theme(panel.grid.major = element_blank(),
+          panel.grid.minor = element_blank(),
+          panel.border = element_blank(), 
+          axis.line = element_line(colour = "black"))
   local.save_plot(paste(plot_title, "screeplot", polarity, sep = "-"),  plot = p_scree)
   
   # biplot - top 20 m/z for welch and volcano
@@ -95,14 +103,22 @@ mzlog_analysis_pca <- function(input_mzlog_obj, metadata, qual_col = "phenotype"
                                                select.var = list(contrib = 20),
                                                label = "var", repel = TRUE,
                                                col.var = "darkred",
-                                               legend.title = "Phenotype", title = "")
+                                               legend.title = "Phenotype", title = "") + 
+      theme(panel.grid.major = element_blank(),
+            panel.grid.minor = element_blank(),
+            panel.border = element_blank(), 
+            axis.line = element_line(colour = "black"))
     local.save_plot(paste(plot_title, "biplot", polarity, sep = "-"),  plot = p_bi)
   }
    
   # loading score plot - top 20 m/z for welch and volcano
   if (loading) {
     p_load <- factoextra::fviz_pca_var(pca_res, select.var = list(contrib = 20),
-                                       repel = TRUE, col.var = "contrib")
+                                       repel = TRUE, col.var = "contrib") + 
+      theme(panel.grid.major = element_blank(),
+            panel.grid.minor = element_blank(),
+            panel.border = element_blank(), 
+            axis.line = element_line(colour = "black"))
     local.save_plot(paste(plot_title, "loading_score", polarity, sep = "-"),  plot = p_load)
   }
 }

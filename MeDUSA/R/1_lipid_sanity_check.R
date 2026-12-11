@@ -25,7 +25,7 @@
 #' @export
 #' 
 
-lipid_sanity_check <- function(input_mz_obj, polarity, int_limit, ppm = ppm) {
+lipid_sanity_check <- function(input_mz_obj, meta, polarity, int_limit, ppm = ppm) {
   # pivot longer data frame
   df_check <- input_mz_obj %>%
     tidyr::pivot_longer(
@@ -33,6 +33,7 @@ lipid_sanity_check <- function(input_mz_obj, polarity, int_limit, ppm = ppm) {
       names_to  = "sample_name",
       values_to = "intensity"
     )
+  
   # get target lipid m/z
   target_mz <- if (polarity == "pos") 760.5841 else 885.5499
   # plot title
@@ -67,6 +68,9 @@ lipid_sanity_check <- function(input_mz_obj, polarity, int_limit, ppm = ppm) {
     )
   })) %>%
     filter(intensity != 0, intensity >= int_limit)
+  
+  # add phenotypes column
+  found_table$phenotype <- 
   
   # get the missing samples from valid ones
   samples <- unique(df_check$sample_name)
@@ -123,7 +127,11 @@ plot_lipid <- function(table, missing, title_plot, polarity) {
     ) +
     theme_bw() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1), 
-          plot.caption = element_text(size = 8, hjust = 0))
+          plot.caption = element_text(size = 8, hjust = 0),
+          panel.grid.major = element_blank(),
+          panel.grid.minor = element_blank(),
+          panel.border = element_blank(), 
+          axis.line = element_line(colour = "black"))
   
   local.save_plot(paste0("LipidCheck-", polarity))
 }

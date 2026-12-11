@@ -17,7 +17,7 @@ local.set_run_name <- function(csv_path = NULL) {
   }
   
   run_name <- if (interactive()) {
-    readline(paste0("Enter run name (press Enter for '", default, "'): "))
+    readline(paste0("  Enter run name (press Enter for '", default, "'): "))
   } else {
     "run"
   }
