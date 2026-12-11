@@ -2,10 +2,10 @@
 ## MeDUSA Pipeline — Run from CSV
 ## ============================================================================
 ## Usage:
-##   1. Edit the CONFIGURATION section below with your file paths and settings.
+##   1. Edit the CONFIGURATION section below with your settings.
 ##   2. Set RUN_STEP_* flags to control which steps to run vs load from checkpoint.
 ##   3. Run this entire script in R or RStudio, OR:
-##      Rscript scripts/run_pipeline.R
+##      R console -> source("scripts/run_pipeline.R")
 ## ============================================================================
 
 # =============================================================================
@@ -97,7 +97,7 @@ local.set_run_name(CSV_FILE)
 METADATA <- readline(prompt = "Enter your path to metadata file: ")
 
 # Polarity prefix to add to sample names ("pos" or "neg")
-POLARITY <- tolower(readline(prompt = "Enter the polarity (pos/neg): "))
+POLARITY <- tolower(readline(prompt = "Enter the polarity [pos/neg]: "))
 
 # Step 0 — m/z rounding precision (decimals) before pivoting to wide format.
 MZ_ROUND_DIGITS <- 3
@@ -127,14 +127,14 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # -----------------------------------------------------------------------------
 RUN_STEP_0  <- TRUE
 RUN_STEP_1 <- TRUE
-RUN_STEP_2  <- TRUE
-RUN_STEP_3  <- TRUE
-RUN_STEP_4  <- TRUE
-RUN_STEP_5 <- TRUE
-RUN_STEP_6  <- TRUE
-RUN_STEP_7  <- TRUE
-RUN_STEP_8  <- TRUE
-RUN_STEP_9 <- TRUE
+# RUN_STEP_2  <- TRUE
+# RUN_STEP_3  <- TRUE
+# RUN_STEP_4  <- TRUE
+# RUN_STEP_5 <- TRUE
+# RUN_STEP_6  <- TRUE
+# RUN_STEP_7  <- TRUE
+# RUN_STEP_8  <- TRUE
+# RUN_STEP_9 <- TRUE
 # RUN_STEP_10 <- TRUE
 
 # make sure every pipeline run in reproducible, same 'random values' 
@@ -326,24 +326,47 @@ run_or_load_step(
   checkpoint_vars = c("mz_obj", "metadata"),
   expr = {
     cat("\n=== Step 1: Lipid Check ===\n")
-    cat("  INFO: Checking lipids...\n")
-    # ignore blanks from mz-obj
-    blanks <- metadata$sample_name[metadata$sample_type == "blank"]
-    df <- mz_obj[, !names(mz_obj) %in% blanks]
     
-    # list of missing samples
-    missing <- lipid_sanity_check(df, POLARITY, STEP1_INTENSITY)
+    answ <- FALSE
+    while (!answ) {
+      PPM_input <- readline(prompt = "Choose ppm error [press 'Enter' for default: 5]: ")
+      
+      if (PPM_input == "") {            
+        PPM <- 5
+        answ <- TRUE
+      } else {
+        PPM <- suppressWarnings(as.numeric(PPM_input))
+        if (is.na(PPM) || PPM <= 0) {
+          cat("ppm error is incorrect. Try again.\n")
+        } else {
+          answ <- TRUE
+        }
+      }
+    }
+      
+    cat("  INFO: Checking lipid...\n")
+    # list of missing lipid in samples
+    missing <- lipid_sanity_check(df, POLARITY, STEP1_INTENSITY, PPM)
 
     # remove missing samples from mz_obj and metadata
     if (length(missing) > 0){
-      cat("  Samples missing and removed:", paste(missing, collapse = ", "), "\n")
-      mz_obj <- mz_obj[, !names(mz_obj) %in% missing]
-      metadata <- metadata[!metadata$sample_name %in% missing, ]
-      cat("  After lipid check:", nrow(mz_obj), "features x", ncol(mz_obj) -1, 
-          "samples remaining\n")
+      cat("  Samples missing lipid:", paste(missing, collapse = ", "), "\n")
+      remove <- tolower(readline(prompt = "  \nRemove samples [y/n]? "))
+      if (remove == "y") {
+        cat("  \nRemoving", length(missing), "samples...\n")
+        # remove columns from mz_obj
+        mz_obj <- mz_obj[, !names(mz_obj) %in% missing]
+        
+        # remove rows from metadata
+        metadata <- metadata[!metadata$sample_name %in% missing, ]
+      } else{
+        cat("  \nNo samples removed.\n")
+      }
     } else{
-      cat("  Samples missing and removed: None\n")
+      cat("  No samples missing lipid.\n")
     }
+    cat("  After lipid check:", nrow(mz_obj), "features x", ncol(mz_obj) -1, 
+        "samples remaining\n")
     
     rm(df)
   }

@@ -25,9 +25,9 @@
 #' @export
 #' 
 
-lipid_sanity_check <- function(input_mz_obj, polarity, int_limit) {
-  # pivot longer df
-  df <- input_mz_obj %>%
+lipid_sanity_check <- function(input_mz_obj, polarity, int_limit, ppm = ppm) {
+  # pivot longer data frame
+  df_check <- input_mz_obj %>%
     tidyr::pivot_longer(
       cols      = -mz,
       names_to  = "sample_name",
@@ -39,7 +39,7 @@ lipid_sanity_check <- function(input_mz_obj, polarity, int_limit) {
   title_plot <- if (polarity == "pos") "PC 34:1" else "PI 38:4"
   
   # see if rows match
-  get_matches <- function(target_mz, full_data, ppm = 5) {
+  get_matches <- function(target_mz, full_data, ppm) {
     matches <- full_data %>%
       mutate(ppm_error = abs(mz - target_mz) / target_mz * 1e6) %>%
       filter(ppm_error <= ppm)
@@ -47,10 +47,15 @@ lipid_sanity_check <- function(input_mz_obj, polarity, int_limit) {
     return(matches)
   }
   
-  lipids <- lapply(target_mz, get_matches, full_data = df)
+  lipids <- lapply(target_mz, get_matches, full_data = df_check, ppm = ppm)
   
   # match includes ppm error
   valid_lipids <- !sapply(lipids, is.null)
+  
+  # every sample is missing
+  if (!any(valid_lipids)) {
+    return(sort(unique(df_check$sample_name)))   
+  }
   
   found_table <- bind_rows(lapply(which(valid_lipids), function(i) {
     hit <- lipids[[i]]
@@ -64,7 +69,7 @@ lipid_sanity_check <- function(input_mz_obj, polarity, int_limit) {
     filter(intensity != 0, intensity >= int_limit)
   
   # get the missing samples from valid ones
-  samples <- unique(df$sample_name)
+  samples <- unique(df_check$sample_name)
   missing_samples <- sort(setdiff(samples, found_table$sample_name))
   
   # create lipid check plot
