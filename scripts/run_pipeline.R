@@ -654,7 +654,7 @@ run_or_load_step(
 # save filtered file (mzLog) in output folder
 write.csv(mzLog, file.path(local.output_dir(), "result_medusa.csv"), row.names = FALSE)
 
-cat("  \nFiltered data saved to output folder `result_medusa.csv`")
+cat("  \nFiltered data saved to output folder `result_medusa.csv`\n")
 
 cat("\n=== Pipeline complete! ===\n")
 
