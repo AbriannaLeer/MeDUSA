@@ -9,7 +9,7 @@ MeDUSA is modular, customizable, and user friendly toolset in R to ease the data
 ### Local Installation (Recommended)
 MeDUSA requires R (>= 4.0) installed on your system. You can download the latest version of R from [CRAN](https://cran.r-project.org/).
 
-Please open your ***terminal*** and execute all installation commands from the **project root directory (`2026-34-MeDUSA/`)**. 
+Please open your ***terminal*** and execute all installation commands from the **project root directory (`MeDUSA/`)**. 
 
 #### Method 1: Platform-Specific Shell Scripts (Recommended)
 ***Windows:***
@@ -30,7 +30,7 @@ Rscript installation/install.R
 
 This will:
 1. Set up `renv` for reproducible package management
-2. Install all R dependencies (including necessary CRAN and Bioconductor packages)
+2. Install all R dependencies (including necessary CRAN packages)
 3. Build and install the `MeDUSA` package
 4. Download and process compound databases (HMDB, LIPID MAPS)
 
@@ -49,7 +49,7 @@ Once the setup completes successfully, launch the core workflow from the root di
 source("scripts/run_pipeline.R") 
 ```
 
-### Running the GUI (Graphical User Interface):
+### Running the GUI (Graphical User Interface) (still in progress!):
 ***Via R Console / RStudio***
 
 Make sure you are already inside an interactive R session.
@@ -104,18 +104,18 @@ DataFrame where columns are:
   - String: ScanTime
   - Float : intensity
 
-### METADATA: The standard "MZ Metadata object"
+### METADATA: The standard "MZ Metadata object" csv file
 Dataframe required columns are:
-  - Integer: measurement
+  - Integer: measurement (mz)
   - String : sample_name (Must match above)
-  - String : type (i.e. cell, media_cell, solvent)
+  - String : sample_type (i.e. cell, media_cell, solvent)
   - String : phenotype
+  - String : polarity
 Additional columns could be helpful. Such as:
   - Integer: time
   - Integer: plate
   - Integer: cell_count
   - String : sampler
-  - String : polarity
   - String : sampling_day
   - String : filtered_out
 
