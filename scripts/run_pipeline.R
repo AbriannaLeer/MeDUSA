@@ -129,15 +129,15 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # TRUE  = run the step and save a checkpoint
 # FALSE = skip the step and load its checkpoint from disk
 # -----------------------------------------------------------------------------
-RUN_STEP_0  <- FALSE
-RUN_STEP_1 <- FALSE
-RUN_STEP_2  <- FALSE
-RUN_STEP_3  <- FALSE
-RUN_STEP_4  <- FALSE
-RUN_STEP_5 <- FALSE
-RUN_STEP_6  <- FALSE
-RUN_STEP_7  <- FALSE
-RUN_STEP_8  <- FALSE
+RUN_STEP_0  <- TRUE
+RUN_STEP_1 <- TRUE
+RUN_STEP_2  <- TRUE
+RUN_STEP_3  <- TRUE
+RUN_STEP_4  <- TRUE
+RUN_STEP_5 <- TRUE
+RUN_STEP_6  <- TRUE
+RUN_STEP_7  <- TRUE
+RUN_STEP_8  <- TRUE
 RUN_STEP_9 <- TRUE
 RUN_STEP_10 <- TRUE
 
@@ -508,7 +508,7 @@ run_or_load_step(
   enabled = RUN_STEP_7,
   checkpoint_vars = c("mz_obj", "metadata", "qc", "isotopes"),
   expr = {
-    cat("\n=== Step 6: Filtering (blacklist, missingness, intensity) ===\n")
+    cat("\n=== Step 7: Filtering (blacklist, missingness, intensity) ===\n")
     cat("  Using min_intensity =", STEP7_MIN_INTENSITY,
         ", missingness_threshold =", STEP7_MISSINGNESS_THRES, "\n")
 
@@ -652,7 +652,7 @@ run_or_load_step(
 )
 
 # save filtered file (mzLog) in output folder
-write.csv(mzLog, file.path(local.output_dir, "result_medusa.csv"), row.names = FALSE)
+write.csv(mzLog, file.path(local.output_dir(), "result_medusa.csv"), row.names = FALSE)
 
 cat("  \nFiltered data saved to output folder `result_medusa.csv`")
 
