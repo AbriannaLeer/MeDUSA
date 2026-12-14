@@ -88,13 +88,17 @@ if (requireNamespace("future", quietly = TRUE)) {
 # =============================================================================
 
 # Path to your CSV file (wide format: mz first column, sample_name columns and intensity values)
-CSV_FILE <- readline(prompt = "Enter your path to CSV file: ")
+cat("Choose your CSV file")
+CSV_FILE <- choose.files(caption = "Choose your CSV file", 
+                         filters = matrix(c("CSV files", "*.csv")))
 
 # create output folder name for run
 local.set_run_name(CSV_FILE)
 
 # Path to your metadata file (long format with columns: sample_name, sample_type, phenotype, filtered_out, polarity)
-METADATA <- readline(prompt = "Enter your path to metadata file: ")
+cat("Choose your metadata file")
+METADATA <- choose.files(caption = "Choose your metadata file", 
+                         filters = matrix(c("CSV files", "*.csv")))
 
 # Polarity prefix to add to sample names ("pos" or "neg")
 POLARITY <- tolower(readline(prompt = "Enter the polarity [pos/neg]: "))
@@ -125,8 +129,8 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # TRUE  = run the step and save a checkpoint
 # FALSE = skip the step and load its checkpoint from disk
 # -----------------------------------------------------------------------------
-RUN_STEP_0  <- TRUE
-# RUN_STEP_1 <- TRUE
+RUN_STEP_0  <- FALSE
+RUN_STEP_1 <- TRUE
 # RUN_STEP_2  <- TRUE
 # RUN_STEP_3  <- TRUE
 # RUN_STEP_4  <- TRUE
@@ -151,12 +155,11 @@ SUBSAMPLE_SEED <- 1
 # =============================================================================
 # Metadata filter on chosen polarity
 # =============================================================================
-
 metadata <- read.csv(METADATA, stringsAsFactors = FALSE)
-if (length(metadata$polarity) > 0 ){
+if (any(!is.na(metadata$polarity))){
   metadata <- metadata[metadata$polarity == POLARITY, ]
 } else {
-  metadata$polarity <- rep(POLARITY, nrow(metadata))
+  metadata$polarity[is.na(metadata$polarity)] <- POLARITY
 }
 
 # match metadata sample names to mz_obj columns (both get the polarity prefix!)
@@ -170,21 +173,21 @@ PHENOTYPES_check <- tolower(PHENOTYPES)
 # Loop to choose phenotypes again
 chosen <- FALSE
 while (!chosen) {
-  cat("\n  Available phenotypes: ", paste(PHENOTYPES, collapse = ", "), "\n")
-  PHENO_A <- tolower(readline(prompt = "  Choose first phenotype for volcano: "))
-  PHENO_B <- tolower(readline(prompt = "  Choose second phenotype for volcano: "))
+  cat("\nAvailable phenotypes: ", paste(PHENOTYPES, collapse = ", "), "\n")
+  PHENO_A <- tolower(readline(prompt = "Choose first phenotype for volcano: "))
+  PHENO_B <- tolower(readline(prompt = "Choose second phenotype for volcano: "))
   # check phenotypes
-  if (!all(c(PHENO_A, PHENO_B) %in% PHENOTYPES)){
-    cat("  One or both phenotypes are not present. Choose again from the list.")
+  if (!all(c(PHENO_A, PHENO_B) %in% PHENOTYPES_check)){
+    cat("One or both phenotypes are not present. Choose again from the list.")
     next
   }
   if (PHENO_A == PHENO_B) {
-    cat("  Choose two different phenotypes.\n")
+    cat("Choose two different phenotypes.\n")
     next
   }
   
-  cat("  Your chosen phenotypes are ", PHENO_A, " and ", PHENO_B, "\n")
-  answer <- tolower(readline(prompt = "  Continue with chosen phenotypes [y/n]? "))
+  cat("Your chosen phenotypes are ", toupper(PHENO_A), " and ", toupper(PHENO_B), "\n")
+  answer <- tolower(readline(prompt = "Continue with chosen phenotypes [y/n]? "))
   if (answer == "y") {
     chosen <- TRUE
     } 

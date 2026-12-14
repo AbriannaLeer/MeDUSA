@@ -4,7 +4,7 @@
 \alias{lipid_sanity_check}
 \title{Run Lipid Check}
 \usage{
-lipid_sanity_check(input_mz_obj, polarity, int_limit)
+lipid_sanity_check(input_mz_obj, meta, polarity, int_limit, ppm = ppm)
 }
 \arguments{
 \item{input_mz_obj}{\cr

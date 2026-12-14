@@ -70,7 +70,8 @@ lipid_sanity_check <- function(input_mz_obj, meta, polarity, int_limit, ppm = pp
     filter(intensity != 0, intensity >= int_limit)
   
   # add phenotypes column
-  found_table$phenotype <- 
+  found_table <- found_table %>%
+    left_join(meta %>% select(sample_name, phenotype), by = "sample_name")
   
   # get the missing samples from valid ones
   samples <- unique(df_check$sample_name)
@@ -112,17 +113,17 @@ plot_lipid <- function(table, missing, title_plot, polarity) {
     )
   }
   # ppm error is added on each the pplot points
-  plot <- ggplot(table, aes(x = sample_name, y = intensity, color = "Intensity", group = 1)) +
+  plot <- ggplot(table, aes(x = sample_name, y = intensity, colour = phenotype, group = 1)) +
     geom_line(linewidth = 0.8) +
     geom_point(size = 3) +
     geom_text(aes(label = round(ppm_error, 4)), vjust = -0.8, size = 2.5, 
               show.legend = FALSE) +
-    scale_color_manual(values = c("Intensity" = "red")) +
+    # scale_color_manual(values = c("Intensity" = "red")) +
     labs(
       x     = "Samples",
       y     = "Intensity",
       title = paste0("Lipid Check ", title_plot),
-      color = "Legend",
+      color = "Phenotype",
       caption = paste("Missing samples:", missing_text)
     ) +
     theme_bw() +
