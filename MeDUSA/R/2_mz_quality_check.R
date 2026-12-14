@@ -220,6 +220,18 @@ mzmetrics_outlier_plot <- function(qc, per_phenotype = FALSE) {
   pal <- c(stats::setNames(grDevices::hcl.colors(length(phenos), "Dark 3"), phenos),
            Outlier = "black")
   
+  # create caption for outlier samples
+  outliers <- unique(qc$outliers$name)
+  outliers_text <- if (length(outliers) == 0) {
+    "No outlier samples"
+  } else {
+    paste(
+      sapply(split(outliers, ceiling(seq_along(outliers) / 4)),
+             paste, collapse = ", "),
+      collapse = "\n"
+    )
+  }
+  
   p <- ggpubr::ggviolin(df, x = "metric", y = "value",
                         fill = "white",
                         facet.by = "metric", scales = "free", legend = "right",
@@ -228,8 +240,13 @@ mzmetrics_outlier_plot <- function(qc, per_phenotype = FALSE) {
     ggplot2::geom_point(ggplot2::aes(color = point_col), size = 2, na.rm = TRUE,
                         position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1)) +
     ggplot2::scale_color_manual(values = pal, name = "Phenotype") +
+    ggplot2::labs(caption = paste("Outliers:", outliers_text)) +
     ggplot2::theme(strip.background = ggplot2::element_blank(),  
-                   strip.text       = ggplot2::element_blank())
+                   strip.text       = ggplot2::element_blank(),
+                   panel.grid.major = element_blank(),
+                   panel.grid.minor = element_blank(),
+                   panel.border = element_blank(), 
+                   axis.line = element_line(colour = "black"))
   local.save_plot("ViolinPlot")
   
   if(per_phenotype){
@@ -244,7 +261,11 @@ mzmetrics_outlier_plot <- function(qc, per_phenotype = FALSE) {
                           position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1)) +
       ggplot2::scale_color_manual(values = pal, name = "Phenotype") +
       ggplot2::guides(fill = "none") +
-      ggplot2::theme(strip.background = ggplot2::element_blank()) +
+      ggplot2::theme(strip.background = ggplot2::element_blank(),
+                     panel.grid.major = element_blank(),
+                     panel.grid.minor = element_blank(),
+                     panel.border = element_blank(), 
+                     axis.line = element_line(colour = "black")) +
       ggpubr::rotate_x_text(45)
     local.save_plot("BoxPlot")
   }

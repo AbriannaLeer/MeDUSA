@@ -118,13 +118,12 @@ plot_lipid <- function(table, missing, title_plot, polarity) {
     geom_point(size = 3) +
     geom_text(aes(label = round(ppm_error, 4)), vjust = -0.8, size = 2.5, 
               show.legend = FALSE) +
-    # scale_color_manual(values = c("Intensity" = "red")) +
     labs(
       x     = "Samples",
       y     = "Intensity",
       title = paste0("Lipid Check ", title_plot),
       color = "Phenotype",
-      caption = paste("Missing samples:", missing_text)
+      caption = paste("Samples missing lipid:", missing_text)
     ) +
     theme_bw() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1), 

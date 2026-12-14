@@ -129,17 +129,17 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # TRUE  = run the step and save a checkpoint
 # FALSE = skip the step and load its checkpoint from disk
 # -----------------------------------------------------------------------------
-RUN_STEP_0  <- FALSE
+RUN_STEP_0  <- TRUE
 RUN_STEP_1 <- TRUE
-# RUN_STEP_2  <- TRUE
-# RUN_STEP_3  <- TRUE
-# RUN_STEP_4  <- TRUE
-# RUN_STEP_5 <- TRUE
-# RUN_STEP_6  <- TRUE
-# RUN_STEP_7  <- TRUE
-# RUN_STEP_8  <- TRUE
-# RUN_STEP_9 <- TRUE
-# RUN_STEP_10 <- TRUE
+RUN_STEP_2  <- TRUE
+RUN_STEP_3  <- TRUE
+RUN_STEP_4  <- TRUE
+RUN_STEP_5 <- TRUE
+RUN_STEP_6  <- TRUE
+RUN_STEP_7  <- TRUE
+RUN_STEP_8  <- TRUE
+RUN_STEP_9 <- TRUE
+RUN_STEP_10 <- TRUE
 
 # make sure every pipeline run in reproducible, same 'random values' 
 RANDOM_SEED <- 1
@@ -406,17 +406,23 @@ run_or_load_step(
     # mzmetrics_quality_outlier_plot(qc_result$qc, metadata, POLARITY)
     
     # optional: remove outliers
-    remove <- tolower(readline(prompt = "Remove outliers [y/n]? "))
-    if (remove == "y") {
-      outlier_samples <- unique(qc_result$outliers$name)
-      cat("  Removing", length(outlier_samples), "outlier samples:", paste(outlier_samples, collapse = ", "), "\n")
-      # remove columns from mz_obj
-      mz_obj <- mz_obj[, !(colnames(mz_obj) %in% outlier_samples)]
-      
-      # remove rows from metadata
-      metadata <- metadata[!(metadata$sample_name %in% outlier_samples), ]
+    outlier_samples <- unique(qc_result$outliers$name)
+    if (length(outlier_samples) > 0){
+      cat("  Outliers found: ", paste(outlier_samples, collapse = ", "), "\n")
+      remove <- tolower(readline(prompt = "Remove outliers [y/n]? "))
+      if (remove == "y") {
+        cat("  Removing", length(outlier_samples), "outlier samples:", paste(outlier_samples, collapse = ", "), "\n")
+        # remove columns from mz_obj
+        mz_obj <- mz_obj[, !(colnames(mz_obj) %in% outlier_samples)]
+        
+        # remove rows from metadata
+        metadata <- metadata[!(metadata$sample_name %in% outlier_samples), ]
+      } else {
+        cat("  No outliers removed.\n")
+      }
+    } else {
+      cat("  No outliers found.\n")
     }
-    
     rm(df_filter)
   }
 )
