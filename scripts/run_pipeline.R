@@ -129,15 +129,15 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # TRUE  = run the step and save a checkpoint
 # FALSE = skip the step and load its checkpoint from disk
 # -----------------------------------------------------------------------------
-RUN_STEP_0  <- TRUE
-RUN_STEP_1 <- TRUE
-RUN_STEP_2  <- TRUE
-RUN_STEP_3  <- TRUE
-RUN_STEP_4  <- TRUE
-RUN_STEP_5 <- TRUE
-RUN_STEP_6  <- TRUE
-RUN_STEP_7  <- TRUE
-RUN_STEP_8  <- TRUE
+RUN_STEP_0  <- FALSE
+RUN_STEP_1 <- FALSE
+RUN_STEP_2  <- FALSE
+RUN_STEP_3  <- FALSE
+RUN_STEP_4  <- FALSE
+RUN_STEP_5 <- FALSE
+RUN_STEP_6  <- FALSE
+RUN_STEP_7  <- FALSE
+RUN_STEP_8  <- FALSE
 RUN_STEP_9 <- TRUE
 RUN_STEP_10 <- TRUE
 
@@ -185,8 +185,9 @@ while (!chosen) {
     cat("Choose two different phenotypes.\n")
     next
   }
-  
-  cat("Your chosen phenotypes are ", toupper(PHENO_A), " and ", toupper(PHENO_B), "\n")
+  PHENO_A <- toupper(PHENO_A)
+  PHENO_B <- toupper(PHENO_B)
+  cat("Your chosen phenotypes are ", PHENO_A, " and ", PHENO_B, "\n")
   answer <- tolower(readline(prompt = "Continue with chosen phenotypes [y/n]? "))
   if (answer == "y") {
     chosen <- TRUE
@@ -203,7 +204,7 @@ run_id <- paste(script_base, data_base, sep = "__")
 out_dir <- file.path("output", Sys.Date())
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
-checkpoint_dir <- file.path(out_dir, "checkpoints")
+checkpoint_dir <- file.path(local.output_dir(), "checkpoints")
 dir.create(checkpoint_dir, showWarnings = FALSE, recursive = TRUE)
 
 checkpoint_path <- function(step_id) {
@@ -638,10 +639,10 @@ run_or_load_step(
       cat("  HMDB hits:",  nrow(hmdb_hits),  "\n")
       cat("  Lipid hits:", nrow(lipid_hits), "\n")
 
-      write.csv(hmdb_hits,  file.path(out_dir, "hmdb_hits.csv"),  row.names = FALSE)
-      write.csv(lipid_hits, file.path(out_dir, "lipid_hits.csv"), row.names = FALSE)
+      write.csv(hmdb_hits,  file.path(local.output_dir(), "hmdb_hits.csv"),  row.names = FALSE)
+      write.csv(lipid_hits, file.path(local.output_dir(), "lipid_hits.csv"), row.names = FALSE)
 
-      cat("  Results saved to", out_dir, "\n")
+      cat("  Results saved to", local.output_dir(), "\n")
     } else {
       hmdb_hits  <- data.frame()
       lipid_hits <- data.frame()
@@ -651,7 +652,9 @@ run_or_load_step(
 )
 
 # save filtered file (mzLog) in output folder
-write.csv(mzLog, file.path(out_dir, "result_medusa.csv"), row.names = FALSE)
+write.csv(mzLog, file.path(local.output_dir, "result_medusa.csv"), row.names = FALSE)
+
+cat("  \nFiltered data saved to output folder `result_medusa.csv`")
 
 cat("\n=== Pipeline complete! ===\n")
 
