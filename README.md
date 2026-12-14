@@ -2,8 +2,6 @@
 
 MeDUSA is modular, customizable, and user friendly toolset in R to ease the data processing of Direct Infusion Untarged Single-cell Analysis.
 
-![Summary of methods](docs/medusa-medusa.png)
-
 ## Installation & Running
 
 ### Local Installation (Recommended)
