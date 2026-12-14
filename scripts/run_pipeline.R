@@ -88,16 +88,16 @@ if (requireNamespace("future", quietly = TRUE)) {
 # =============================================================================
 
 # Path to your CSV file (wide format: mz first column, sample_name columns and intensity values)
-CSV_FILE <- readline(prompt = "  Enter your path to CSV file: ")
+CSV_FILE <- readline(prompt = "Enter your path to CSV file: ")
 
 # create output folder name for run
 local.set_run_name(CSV_FILE)
 
 # Path to your metadata file (long format with columns: sample_name, sample_type, phenotype, filtered_out, polarity)
-METADATA <- readline(prompt = "  Enter your path to metadata file: ")
+METADATA <- readline(prompt = "Enter your path to metadata file: ")
 
 # Polarity prefix to add to sample names ("pos" or "neg")
-POLARITY <- tolower(readline(prompt = "  Enter the polarity [pos/neg]: "))
+POLARITY <- tolower(readline(prompt = "Enter the polarity [pos/neg]: "))
 
 # Step 0 — m/z rounding precision (decimals) before pivoting to wide format.
 MZ_ROUND_DIGITS <- 3
@@ -126,7 +126,7 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # FALSE = skip the step and load its checkpoint from disk
 # -----------------------------------------------------------------------------
 RUN_STEP_0  <- TRUE
-RUN_STEP_1 <- TRUE
+# RUN_STEP_1 <- TRUE
 # RUN_STEP_2  <- TRUE
 # RUN_STEP_3  <- TRUE
 # RUN_STEP_4  <- TRUE
@@ -155,6 +155,8 @@ SUBSAMPLE_SEED <- 1
 metadata <- read.csv(METADATA, stringsAsFactors = FALSE)
 if (length(metadata$polarity) > 0 ){
   metadata <- metadata[metadata$polarity == POLARITY, ]
+} else {
+  metadata$polarity <- rep(POLARITY, nrow(metadata))
 }
 
 # match metadata sample names to mz_obj columns (both get the polarity prefix!)
