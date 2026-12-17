@@ -136,14 +136,14 @@ ask_yes_no <- function(prompt, default = TRUE) {
 # -----------------------------------------------------------------------------
 RUN_STEP_0  <- TRUE
 RUN_STEP_1 <- TRUE
-# RUN_STEP_2  <- TRUE
-# RUN_STEP_3  <- TRUE
-# RUN_STEP_4  <- TRUE
-# RUN_STEP_5 <- TRUE
-# RUN_STEP_6  <- TRUE
-# RUN_STEP_7  <- TRUE
-# RUN_STEP_8  <- TRUE
-# RUN_STEP_9 <- TRUE
+RUN_STEP_2  <- TRUE
+RUN_STEP_3  <- TRUE
+RUN_STEP_4  <- TRUE
+RUN_STEP_5 <- TRUE
+RUN_STEP_6  <- TRUE
+RUN_STEP_7  <- TRUE
+RUN_STEP_8  <- TRUE
+RUN_STEP_9 <- TRUE
 # RUN_STEP_10 <- TRUE
 
 # make sure every pipeline run in reproducible, same 'random values' 
