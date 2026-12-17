@@ -4,7 +4,7 @@
 \alias{mz_filter_low_intensity}
 \title{MZ-OBJ or MZT-OBJ Filter LowIntensity}
 \usage{
-mz_filter_low_intensity(input_mz_obj, threshold = 500, msg = "")
+mz_filter_low_intensity(input_mz_obj, threshold, msg = "")
 }
 \arguments{
 \item{input_mz_obj}{\cr

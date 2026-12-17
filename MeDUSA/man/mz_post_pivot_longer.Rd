@@ -4,7 +4,7 @@
 \alias{mz_post_pivot_longer}
 \title{MZ-OBJ Pivot Longer}
 \usage{
-mz_post_pivot_longer(input_mz_obj, plot = TRUE, polarity)
+mz_post_pivot_longer(input_mz_obj, plot, polarity)
 }
 \arguments{
 \item{input_mz_obj}{\cr

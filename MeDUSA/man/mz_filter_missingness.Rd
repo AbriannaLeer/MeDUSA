@@ -4,7 +4,7 @@
 \alias{mz_filter_missingness}
 \title{MZ-OBJ or MZT-OBJ Filter Missingness}
 \usage{
-mz_filter_missingness(input_mz_obj, threshold = 0.1, msg = "")
+mz_filter_missingness(input_mz_obj, threshold, msg = "")
 }
 \arguments{
 \item{input_mz_obj}{\cr

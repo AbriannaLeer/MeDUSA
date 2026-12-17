@@ -4,7 +4,7 @@
 \alias{mz_subtraction}
 \title{Subtract data (i.e. blanks) from the rest of the data}
 \usage{
-mz_subtraction(sample_mz_obj, subtract_mz_obj, method = mean, threshold = 3)
+mz_subtraction(sample_mz_obj, subtract_mz_obj, method = mean, threshold)
 }
 \arguments{
 \item{sample_mz_obj}{\cr

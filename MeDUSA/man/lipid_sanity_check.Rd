@@ -4,21 +4,22 @@
 \alias{lipid_sanity_check}
 \title{Run Lipid Check}
 \usage{
-lipid_sanity_check(input_mz_obj, meta, polarity, int_limit, ppm = ppm)
+lipid_sanity_check(input_mz_obj, meta, polarity, int_limit, ppm)
 }
 \arguments{
 \item{input_mz_obj}{\cr
 DataFrame : Input MZ-Obj
 
-Dependencies : dplyr, ggplot2}
+Dependencies : dplyr, ggpubr, ggplot2}
 }
 \value{
 Returns an MZ-OBJ
 }
 \description{
 A quality-control check for two endogenous reference lipids.
-Each sample must contain both of the following features, matched within the
-5 ppm alignment tolerance. Samples (rows) missing either one are removed.
+Each sample must contain one of the following features, depending on polarity
+and matched within the chosen ppm alignment tolerance. Samples (rows) missing one
+are removed.
 Lipid     Formula        Adduct    Theoretical m/z   Likely species
 PC 34:1   C42H82NO8P     |M+H|+    760.5851          PC(16:0/18:1)
 PI 38:4   C47H83O13P     |M-H|-    885.5499          PI(18:0/20:4)

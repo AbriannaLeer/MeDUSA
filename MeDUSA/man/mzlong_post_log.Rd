@@ -4,7 +4,7 @@
 \alias{mzlong_post_log}
 \title{MZLONG-OBJ Log Transform}
 \usage{
-mzlong_post_log(input_mzlong, plot = TRUE, polarity)
+mzlong_post_log(input_mzlong, plot, polarity)
 }
 \arguments{
 \item{input_mzlong}{\cr

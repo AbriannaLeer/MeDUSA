@@ -5,7 +5,7 @@
 \title{Calculate possible outliers for all samples and per phenotype
 1.5 x IQR outlier calculation is used.}
 \usage{
-mzmetrics_quality_outliers(qc, meta, per_phenotype = FALSE, plot = TRUE)
+mzmetrics_quality_outliers(qc, meta, per_phenotype)
 }
 \arguments{
 \item{qc}{\cr

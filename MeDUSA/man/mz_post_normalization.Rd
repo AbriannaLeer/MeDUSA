@@ -4,7 +4,7 @@
 \alias{mz_post_normalization}
 \title{MZ-OBJ Normalization}
 \usage{
-mz_post_normalization(input_mz_obj, metadata, plot = TRUE, polarity)
+mz_post_normalization(input_mz_obj, metadata, plot, polarity)
 }
 \arguments{
 \item{input_mz_obj}{\cr

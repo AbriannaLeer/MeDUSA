@@ -302,7 +302,7 @@ run_or_load_step(
     }
     
     # m/z rounding precision (decimals) before pivoting to wide format
-    MZ_ROUND_DIGITS <- ask_number("Choose m/z rounding digits", 3, integer = TRUE)
+    MZ_ROUND_DIGITS <- ask_number("Choose m/z rounding digits", 3)
 
     # Compress feature count by rounding mass values
     raw$mz <- round(raw$mz, MZ_ROUND_DIGITS)
@@ -360,7 +360,7 @@ run_or_load_step(
       out <- rbind(out, data.frame(index = i, value = missing[1]))
     }
     cat(paste0(seq_along(missing), ":", missing), sep = "\n")
-    cat("\nx:remove all samples\ny:remove none\n")
+    cat("\nx:remove all samples\ny:remove none")
     
     confirm <- function(msg) {
       tolower(readline(paste0(msg, " Continue [y/n]?: "))) == "y"
@@ -530,7 +530,7 @@ run_or_load_step(
   expr = {
     cat("\n=== Step 6: Isotope Tagging ===\n")
     ISO_TARGET  <- ask_number("Choose isotope mass difference (e.g. 1.0034 for 13C)", 1.0034, min = 1e-9)
-    ISO_ITER    <- ask_number("Choose max number of isotope steps (M+n)", 5, min = 1, integer = TRUE)
+    ISO_ITER    <- ask_number("Choose max number of isotope steps (M+n)", 5, min = 1)
     ISO_TOL_PPM <- ask_number("Choose isotope mass tolerance in ppm", 5, min = 1e-9)
     
     isotopes <- mz_tag_isotope_hunter(mz_obj,

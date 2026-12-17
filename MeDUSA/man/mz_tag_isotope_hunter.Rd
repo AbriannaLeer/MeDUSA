@@ -4,14 +4,7 @@
 \alias{mz_tag_isotope_hunter}
 \title{Find Isotopes (Enhanced Version)}
 \usage{
-mz_tag_isotope_hunter(
-  input_mz,
-  iso_target = 1.0034,
-  iso_iter = 5,
-  tol_ppm = 5e-06,
-  cores = 4,
-  ...
-)
+mz_tag_isotope_hunter(input_mz, iso_target, iso_iter, tol_ppm, cores = 4, ...)
 }
 \arguments{
 \item{input_mz}{DataFrame or numeric vector : Input MZ-Obj (full mz_obj or mz vector)}

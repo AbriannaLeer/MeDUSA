@@ -13,7 +13,7 @@ DataFrame : Input MZ-Obj
 Dependencies : ggplot2, dplyr}
 }
 \value{
-Returns two line plots
+Returns a bar plot
 }
 \description{
 The results during the lipid check will be visualized within a line plot.

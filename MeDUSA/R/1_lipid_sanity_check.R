@@ -68,8 +68,8 @@ lipid_sanity_check <- function(input_mz_obj, meta, polarity, int_limit, ppm) {
       ppm_error = hit$ppm_error
     )
   })) %>%
-    filter(intensity != 0, intensity >= int_limit),
-  slice_min(ppm_error, n = 1, by = sample_name)
+    filter(intensity != 0, intensity >= int_limit) %>%
+    slice_min(ppm_error, n = 1, by = sample_name, with_ties = FALSE)
   
   # add phenotypes column
   found_table <- found_table %>%
@@ -115,17 +115,15 @@ plot_lipid <- function(table, missing, title_plot, polarity) {
     )
   }
   
-    plot <- ggpubr::ggbarplot(table, "sample_name", "intensity", fill = "phenotype",
+  plot <- ggpubr::ggbarplot(table, "sample_name", "intensity", fill = "phenotype",
                               color = "phenotype", orientation = "horiz") +
-    ggplot2::geom_text(aes(label = ppm_error, hjust = -0.8, size = 3, 
+    ggplot2::geom_text(aes(label = ppm_error, 3), hjust = -0.2, size = 3, 
                        show.legend = FALSE) +
     ggplot2::labs(
       x     = "Samples",
       y     = "Intensity",
       title = paste0("Lipid Check ", title_plot),
       caption = paste("Samples missing lipid:", missing_text))
-      
-    print(plot)
   
-  # local.save_plot(paste0("LipidCheck-", polarity))
+  local.save_plot(paste0("LipidCheck-", polarity))
 }

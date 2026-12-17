@@ -4,7 +4,7 @@
 \alias{mzmetrics_outlier_plot}
 \title{Plot the 1.5 x IQR statistics in violin plots}
 \usage{
-mzmetrics_outlier_plot(qc, per_phenotype = FALSE)
+mzmetrics_outlier_plot(qc, per_phenotype)
 }
 \arguments{
 \item{qc}{\cr

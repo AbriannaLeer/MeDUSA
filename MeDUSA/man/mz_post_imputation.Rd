@@ -4,7 +4,7 @@
 \alias{mz_post_imputation}
 \title{MZ-OBJ Imputation}
 \usage{
-mz_post_imputation(input_mz_obj, low_noise = 10, high_noise)
+mz_post_imputation(input_mz_obj, low_noise, high_noise)
 }
 \arguments{
 \item{input_mz_obj}{\cr

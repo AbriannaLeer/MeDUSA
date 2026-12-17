@@ -4,7 +4,7 @@
 \alias{mz_filter_blacklist}
 \title{MZ-OBJ : Remove Blacklisted MZs}
 \usage{
-mz_filter_blacklist(input_mz_obj, blacklist = "", tolerance = 5e-06)
+mz_filter_blacklist(input_mz_obj, blacklist = "", tolerance)
 }
 \arguments{
 \item{input_mz_obj}{\cr
