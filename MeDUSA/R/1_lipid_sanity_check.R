@@ -3,8 +3,9 @@
 #'
 #' @description
 #' A quality-control check for two endogenous reference lipids.
-#' Each sample must contain both of the following features, matched within the
-#' 5 ppm alignment tolerance. Samples (rows) missing either one are removed.
+#' Each sample must contain one of the following features, depending on polarity
+#' and matched within the chosen ppm alignment tolerance. Samples (rows) missing one
+#' are removed.
 #' Lipid     Formula        Adduct    Theoretical m/z   Likely species
 #' PC 34:1   C42H82NO8P     |M+H|+    760.5851          PC(16:0/18:1)
 #' PI 38:4   C47H83O13P     |M-H|-    885.5499          PI(18:0/20:4)
@@ -18,14 +19,14 @@
 #' @param input_mz_obj \cr
 #'   DataFrame : Input MZ-Obj
 #'
-#' Dependencies : dplyr, ggplot2
+#' Dependencies : dplyr, ggpubr, ggplot2
 #' @examples
 #' lipid_sanity_check(input_mz_obj) # Run the filter
 #' @return Returns an MZ-OBJ
 #' @export
 #' 
 
-lipid_sanity_check <- function(input_mz_obj, meta, polarity, int_limit, ppm = ppm) {
+lipid_sanity_check <- function(input_mz_obj, meta, polarity, int_limit, ppm) {
   # pivot longer data frame
   df_check <- input_mz_obj %>%
     tidyr::pivot_longer(
@@ -35,7 +36,7 @@ lipid_sanity_check <- function(input_mz_obj, meta, polarity, int_limit, ppm = pp
     )
   
   # get target lipid m/z
-  target_mz <- if (polarity == "pos") 760.5841 else 885.5499
+  target_mz <- if (polarity == "pos") 760.5851 else 885.5499
   # plot title
   title_plot <- if (polarity == "pos") "PC 34:1" else "PI 38:4"
   
@@ -67,7 +68,8 @@ lipid_sanity_check <- function(input_mz_obj, meta, polarity, int_limit, ppm = pp
       ppm_error = hit$ppm_error
     )
   })) %>%
-    filter(intensity != 0, intensity >= int_limit)
+    filter(intensity != 0, intensity >= int_limit),
+  slice_min(ppm_error, n = 1, by = sample_name)
   
   # add phenotypes column
   found_table <- found_table %>%
@@ -98,7 +100,7 @@ lipid_sanity_check <- function(input_mz_obj, meta, polarity, int_limit, ppm = pp
 #' Dependencies : ggplot2, dplyr
 #' @examples
 #' lipid_check_plot(input_mz_obj) # Run the filter
-#' @return Returns two line plots
+#' @return Returns a bar plot
 #' @export
 
 plot_lipid <- function(table, missing, title_plot, polarity) {
@@ -112,26 +114,18 @@ plot_lipid <- function(table, missing, title_plot, polarity) {
       collapse = "\n"
     )
   }
-  # ppm error is added on each the pplot points
-  plot <- ggplot(table, aes(x = sample_name, y = intensity, colour = phenotype, group = 1)) +
-    geom_line(linewidth = 0.8) +
-    geom_point(size = 3) +
-    geom_text(aes(label = round(ppm_error, 4)), vjust = -0.8, size = 2.5, 
-              show.legend = FALSE) +
-    labs(
+  
+    plot <- ggpubr::ggbarplot(table, "sample_name", "intensity", fill = "phenotype",
+                              color = "phenotype", orientation = "horiz") +
+    ggplot2::geom_text(aes(label = ppm_error, hjust = -0.8, size = 3, 
+                       show.legend = FALSE) +
+    ggplot2::labs(
       x     = "Samples",
       y     = "Intensity",
       title = paste0("Lipid Check ", title_plot),
-      color = "Phenotype",
-      caption = paste("Samples missing lipid:", missing_text)
-    ) +
-    theme_bw() +
-    theme(axis.text.x = element_text(angle = 45, hjust = 1), 
-          plot.caption = element_text(size = 8, hjust = 0),
-          panel.grid.major = element_blank(),
-          panel.grid.minor = element_blank(),
-          panel.border = element_blank(), 
-          axis.line = element_line(colour = "black"))
+      caption = paste("Samples missing lipid:", missing_text))
+      
+    print(plot)
   
-  local.save_plot(paste0("LipidCheck-", polarity))
+  # local.save_plot(paste0("LipidCheck-", polarity))
 }
