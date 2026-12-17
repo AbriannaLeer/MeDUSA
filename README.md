@@ -40,6 +40,13 @@ Rscript installation/install.R --no-db
 
 Databases can be set up later with: ```Rscript scripts/db_setup.R```
 
+### Uninstall MeDUSA
+Use the same executable methods and commands as the installation process, this time with
+the ***uninstall*** files:
+- Windows --> installation/uninstall.bat (or double-click this file)
+- MacOS/Linux -> installation/uninstall.sh
+- Rscript --> installation/uninstall.R
+
 
 ### Running the Pipeline
 Once the setup completes successfully, launch the core workflow from the root directory inside `R`:
@@ -47,7 +54,8 @@ Once the setup completes successfully, launch the core workflow from the root di
 source("scripts/run_pipeline.R") 
 ```
 
-### Running the GUI (Graphical User Interface) (still in progress!):
+!GUI STILL IN PROGRESS DO NOT TRY YET!
+### Running the GUI (Graphical User Interface) 
 ***Via R Console / RStudio***
 
 Make sure you are already inside an interactive R session.
@@ -61,8 +69,6 @@ Otherwise:
 ``` R
 shiny::runApp("modapp.R")
 ```
-
-
 
 
 ### Multithreading and memory issues
