@@ -71,7 +71,7 @@ get_default_data <- function(type) {
     )
   } else if (type == "blacklist") {
     data_list <- list(
-      c("Polysiloxane", 536.17)
+      c("Polysiloxane", 536.165)
     )
   } else {
     stop("ERROR: MeDUSA::get_default_values: Data type not found.")

@@ -2,9 +2,8 @@
 ## MeDUSA Pipeline — Run from CSV
 ## ============================================================================
 ## Usage:
-##   1. Edit the CONFIGURATION section below with your settings.
-##   2. Set RUN_STEP_* flags to control which steps to run vs load from checkpoint.
-##   3. Run this entire script in R or RStudio, OR:
+##   1. Set RUN_STEP_* flags to control which steps to run vs load from checkpoint.
+##   2. Run this entire script in R or RStudio, OR:
 ##      R console -> source("scripts/run_pipeline.R")
 ## ============================================================================
 
@@ -84,7 +83,7 @@ if (requireNamespace("future", quietly = TRUE)) {
 }
 
 # =============================================================================
-# CONFIGURATION
+# CSV Files and polarity 
 # =============================================================================
 
 # Path to your CSV file (wide format: mz first column, sample_name columns and intensity values)
@@ -101,28 +100,34 @@ METADATA <- choose.files(caption = "Choose your metadata file",
                          filters = matrix(c("CSV files", "*.csv")))
 
 # Polarity prefix to add to sample names ("pos" or "neg")
-POLARITY <- tolower(readline(prompt = "Enter the polarity [pos/neg]: "))
+repeat {
+  POLARITY <- tolower(trimws(readline("Enter the polarity [pos/neg]: ")))
+  if (POLARITY %in% c("pos", "neg")) break
+  cat("Invalid polarity. Enter 'pos' or 'neg'.\n")
+}
 
-# Step 0 — m/z rounding precision (decimals) before pivoting to wide format.
-MZ_ROUND_DIGITS <- 3
+# =============================================================================
+# User input functions
+# =============================================================================
+ask_number <- function(prompt, default, min = 0) {
+  repeat {
+    input <- trimws(readline(paste0(prompt, " [press 'Enter' for default: ", default, "]: ")))
+    if (input == "") return(default)
+    x <- suppressWarnings(as.numeric(input))
+    if (!is.na(x) && x >= min) return(x)
+    cat("Invalid value. Try again.\n")
+  }
+}
 
-# Step 1 - intensity cut-off default: > 5000
-STEP1_INTENSITY <- 5000
-
-# Step 2 - optional outliers per phenotype boxplots
-PERPHENOTYPE <- TRUE
-
-# Step 7 — minimum intensity threshold.
-#   Package default positive mode 5000, negative mode 2000
-STEP7_MIN_INTENSITY <- if (POLARITY == "pos") 5000 else 2000
-
-# Step 7 — missingness threshold
-#   Package default 0.1
-STEP7_MISSINGNESS_THRES <- 0.10
-
-# Step 8: imputation noise range (package default: 10 / 5000)
-STEP8_LOW_NOISE  <- 10
-STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
+ask_yes_no <- function(prompt, default = TRUE) {
+  hint <- if (default) "[Y/n]" else "[y/N]"
+  repeat {
+    input <- tolower(trimws(readline(paste(prompt, "", hint, "? "))))
+    if (input == "") return(default)
+    if (input %in% c("y", "n")) return(input == "y")
+    cat("Answer 'y' or 'n'.\n")
+  }
+}
 
 # -----------------------------------------------------------------------------
 # STEP SWITCHES
@@ -131,15 +136,15 @@ STEP8_HIGH_NOISE <- if (POLARITY == "pos") 1000 else 500
 # -----------------------------------------------------------------------------
 RUN_STEP_0  <- TRUE
 RUN_STEP_1 <- TRUE
-RUN_STEP_2  <- TRUE
-RUN_STEP_3  <- TRUE
-RUN_STEP_4  <- TRUE
-RUN_STEP_5 <- TRUE
-RUN_STEP_6  <- TRUE
-RUN_STEP_7  <- TRUE
-RUN_STEP_8  <- TRUE
-RUN_STEP_9 <- TRUE
-RUN_STEP_10 <- TRUE
+# RUN_STEP_2  <- TRUE
+# RUN_STEP_3  <- TRUE
+# RUN_STEP_4  <- TRUE
+# RUN_STEP_5 <- TRUE
+# RUN_STEP_6  <- TRUE
+# RUN_STEP_7  <- TRUE
+# RUN_STEP_8  <- TRUE
+# RUN_STEP_9 <- TRUE
+# RUN_STEP_10 <- TRUE
 
 # make sure every pipeline run in reproducible, same 'random values' 
 RANDOM_SEED <- 1
@@ -168,31 +173,31 @@ metadata$sample_name <- paste0(POLARITY, "_", metadata$sample_name)
 # =============================================================================
 # Choosing phenotypes for volcano comparison (exactly 2 phenotypes)
 # =============================================================================
-PHENOTYPES <- unique(metadata$phenotype[metadata$sample_type != "blank"])
-PHENOTYPES_check <- tolower(PHENOTYPES)
-# Loop to choose phenotypes again
-chosen <- FALSE
-while (!chosen) {
-  cat("\nAvailable phenotypes: ", paste(PHENOTYPES, collapse = ", "), "\n")
-  PHENO_A <- tolower(readline(prompt = "Choose first phenotype for volcano: "))
-  PHENO_B <- tolower(readline(prompt = "Choose second phenotype for volcano: "))
-  # check phenotypes
-  if (!all(c(PHENO_A, PHENO_B) %in% PHENOTYPES_check)){
-    cat("One or both phenotypes are not present. Choose again from the list.")
-    next
-  }
-  if (PHENO_A == PHENO_B) {
-    cat("Choose two different phenotypes.\n")
-    next
-  }
-  PHENO_A <- toupper(PHENO_A)
-  PHENO_B <- toupper(PHENO_B)
-  cat("Your chosen phenotypes are ", PHENO_A, " and ", PHENO_B, "\n")
-  answer <- tolower(readline(prompt = "Continue with chosen phenotypes [y/n]? "))
-  if (answer == "y") {
-    chosen <- TRUE
-    } 
-}
+# PHENOTYPES <- unique(metadata$phenotype[metadata$sample_type != "blank"])
+# PHENOTYPES_check <- tolower(PHENOTYPES)
+# # Loop to choose phenotypes again
+# chosen <- FALSE
+# while (!chosen) {
+#   cat("\nAvailable phenotypes: ", paste(PHENOTYPES, collapse = ", "), "\n")
+#   PHENO_A <- tolower(readline(prompt = "Choose first phenotype for volcano: "))
+#   PHENO_B <- tolower(readline(prompt = "Choose second phenotype for volcano: "))
+#   # check phenotypes
+#   if (!all(c(PHENO_A, PHENO_B) %in% PHENOTYPES_check)){
+#     cat("One or both phenotypes are not present. Choose again from the list.")
+#     next
+#   }
+#   if (PHENO_A == PHENO_B) {
+#     cat("Choose two different phenotypes.\n")
+#     next
+#   }
+#   PHENO_A <- toupper(PHENO_A)
+#   PHENO_B <- toupper(PHENO_B)
+#   cat("Your chosen phenotypes are ", PHENO_A, " and ", PHENO_B, "\n")
+#   answer <- tolower(readline(prompt = "Continue with chosen phenotypes [y/n]? "))
+#   if (answer == "y") {
+#     chosen <- TRUE
+#     } 
+# }
 
 # =============================================================================
 # Checkpoint utilities
@@ -295,6 +300,9 @@ run_or_load_step(
       rm(raw_all)
       gc(full = TRUE)
     }
+    
+    # m/z rounding precision (decimals) before pivoting to wide format
+    MZ_ROUND_DIGITS <- ask_number("Choose m/z rounding digits", 3, integer = TRUE)
 
     # Compress feature count by rounding mass values
     raw$mz <- round(raw$mz, MZ_ROUND_DIGITS)
@@ -336,46 +344,61 @@ run_or_load_step(
   expr = {
     cat("\n=== Step 1: Lipid Check ===\n")
     
-    answ <- FALSE
-    while (!answ) {
-      PPM_input <- readline(prompt = "  Choose ppm error [press 'Enter' for default: 5]: ")
-      
-      if (PPM_input == "") {            
-        PPM <- 5
-        answ <- TRUE
-      } else {
-        PPM <- suppressWarnings(as.numeric(PPM_input))
-        if (is.na(PPM) || PPM <= 0) {
-          cat("ppm error is incorrect. Try again.\n")
-        } else {
-          answ <- TRUE
-        }
-      }
-    }
+    # user input ppm error
+    PPM <- ask_number("Choose ppm error", 5, min = 1e-9)
+    
+    # intensity cut-off user input
+    STEP1_INTENSITY <- ask_number("Choose intensity cut-off", 5000)
       
     cat("  INFO: Checking lipid...\n")
     # list of missing lipid in samples
     missing <- lipid_sanity_check(mz_obj, metadata, POLARITY, STEP1_INTENSITY, PPM)
-
-    # remove missing samples from mz_obj and metadata
-    if (length(missing) > 0){
-      cat("  Samples missing lipid:", paste(missing, collapse = ", "), "\n")
-      remove <- tolower(readline(prompt = "  Remove samples [y/n]? "))
-      if (remove == "y") {
-        cat("  \nRemoving", length(missing), "samples...\n")
-        # remove columns from mz_obj
-        mz_obj <- mz_obj[, !names(mz_obj) %in% missing]
-        
-        # remove rows from metadata
-        metadata <- metadata[!metadata$sample_name %in% missing, ]
-      } else{
-        cat("  No samples removed.\n")
-      }
-    } else{
-      cat("  No samples missing lipid.\n")
+    
+    cat("\nSamples missing lipid:\n")
+    out <- data.frame(index = integer(), value = numeric())
+    for (i in seq_along(missing)){
+      out <- rbind(out, data.frame(index = i, value = missing[1]))
     }
-    cat("  After lipid check:", nrow(mz_obj), "features x", ncol(mz_obj) -1, 
+    cat(paste0(seq_along(missing), ":", missing), sep = "\n")
+    cat("\nx:remove all samples\ny:remove none\n")
+    
+    confirm <- function(msg) {
+      tolower(readline(paste0(msg, " Continue [y/n]?: "))) == "y"
+    }
+    
+    # user choosing to remove samples or not
+    repeat {
+      remove <- trimws(readline("\nChoose sample number(s) to remove [e.g. 1 or 1,4,7 or x/y]: "))
+      
+      if (remove == "x") {
+        if (!confirm("Option 'x' removes all samples.")) next
+        to_remove <- missing
+      } else if (remove == "y") {
+        if (!confirm("Option 'y' removes no samples.")) next
+        to_remove <- character(0)
+      } else {
+        idx <- suppressWarnings(as.numeric(strsplit(remove, ",")[[1]]))
+        if (length(idx) == 0 || anyNA(idx) || !all(idx %in% out$index)) {
+          cat("Invalid choice. Choose again.\n")
+          next
+        }
+        to_remove <- missing[match(idx, out$index)]
+      }
+      break
+    }
+    
+    if (length(to_remove) == 0) {
+      cat("No samples removed.\n")
+    } else {
+      cat("Removing", length(to_remove), "sample(s):", paste(to_remove, collapse = ", "), "\n")
+      mz_obj   <- mz_obj[, !names(mz_obj) %in% to_remove, drop = FALSE]
+      metadata <- metadata[!metadata$sample_name %in% to_remove, ]
+    }
+
+    cat("  After lipid check:", nrow(mz_obj), "features x", ncol(mz_obj) -1,
         "samples remaining\n")
+    
+    rm(out)
   }
 )
 
@@ -400,30 +423,30 @@ run_or_load_step(
     qc$median_mz_10k <- apply(df_filter, 2, function(x) median(mz_obj$mz[!is.na(x)])) 
     print(head(qc))
     
-    # outlier calculation + violin plots (optional: boxplots per phenotype)
-    qc_result <- mzmetrics_quality_outliers(qc, metadata, PERPHENOTYPE)
+    # optional outlier boxplots per phenotype
+    PERPHENOTYPE <- ask_yes_no("Make outlier boxplots per phenotype")
+    
+    # outlier calculation + violin plots 
+    qc_result <- mzmetrics_quality_outliers(qc, metadata, per_phenotype = PERPHENOTYPE)
     
     # *other future plots with calculated outliers*
     # mzmetrics_quality_outlier_plot(qc_result$qc, metadata, POLARITY)
     
     # optional: remove outliers
-    outlier_samples <- unique(qc_result$outliers$name)
-    if (length(outlier_samples) > 0){
-      cat("  Outliers found: ", paste(outlier_samples, collapse = ", "), "\n")
-      remove <- tolower(readline(prompt = "Remove outliers [y/n]? "))
-      if (remove == "y") {
-        cat("  Removing", length(outlier_samples), "outlier samples:", paste(outlier_samples, collapse = ", "), "\n")
-        # remove columns from mz_obj
-        mz_obj <- mz_obj[, !(colnames(mz_obj) %in% outlier_samples)]
-        
-        # remove rows from metadata
-        metadata <- metadata[!(metadata$sample_name %in% outlier_samples), ]
+    outliers <- unique(qc_result$outliers$name)
+    if (length(outliers) == 0) {
+      cat("  No outliers found.\n")
+    } else {
+      cat("  Outliers found:", paste(outliers, collapse = ", "), "\n")
+      if (ask_yes_no("Remove outliers", default = FALSE)) {
+        cat("  Removing", length(outliers), "outlier sample(s).\n")
+        mz_obj   <- mz_obj[, !colnames(mz_obj) %in% outliers, drop = FALSE]
+        metadata <- metadata[!metadata$sample_name %in% outliers, ]
       } else {
         cat("  No outliers removed.\n")
       }
-    } else {
-      cat("  No outliers found.\n")
     }
+    
     rm(df_filter)
   }
 )
@@ -443,12 +466,15 @@ run_or_load_step(
     blank_mz  <- mztools_filter(mz_obj, metadata, "blank", "sample_type", exclude = FALSE)
 
     if (ncol(blank_mz) > 1) {
-      mz_obj <- mz_subtraction(sample_mz, blank_mz, threshold = 3)
+      # blank subtraction threshold 
+      BLANK_THRES <- ask_number("Choose blank subtraction threshold", 3, min = 1e-9)
+      mz_obj <- mz_subtraction(sample_mz, blank_mz, threshold = BLANK_THRES)
       cat("  After subtraction:", nrow(mz_obj), "features remaining\n")
     } else {
       cat("  No blanks found, skipping subtraction\n")
       mz_obj <- sample_mz
     }
+    
     rm(sample_mz, blank_mz)
     gc(full = TRUE)
   }
@@ -480,7 +506,16 @@ run_or_load_step(
   expr = {
     cat("\n=== Step 5: CoV Filter ===\n")
     
-    mz_obj <- mz_filter_cv(mz_obj)
+    CV_MIN_SAMPLES <- ask_number("Choose minimum % of samples with intensity > 0", 10)
+    CV_THRES       <- ask_number("Choose CV threshold (%)", 50)
+    CV_PRESENCE    <- ask_number("Choose presence threshold (%)", 10, min = CV_MIN_SAMPLES)
+    CV_PLOT        <- ask_yes_no("Plot CV and presence per m/z")
+    
+    mz_obj <- mz_filter_cv(mz_obj,
+                           min_samples        = CV_MIN_SAMPLES,
+                           threshold_cv       = CV_THRES,
+                           threshold_presence = CV_PRESENCE,
+                           plot               = CV_PLOT)
   }
 )
 
@@ -494,7 +529,14 @@ run_or_load_step(
   checkpoint_vars = c("mz_obj", "metadata", "qc", "isotopes"),
   expr = {
     cat("\n=== Step 6: Isotope Tagging ===\n")
-    isotopes <- mz_tag_isotope_hunter(mz_obj)
+    ISO_TARGET  <- ask_number("Choose isotope mass difference (e.g. 1.0034 for 13C)", 1.0034, min = 1e-9)
+    ISO_ITER    <- ask_number("Choose max number of isotope steps (M+n)", 5, min = 1, integer = TRUE)
+    ISO_TOL_PPM <- ask_number("Choose isotope mass tolerance in ppm", 5, min = 1e-9)
+    
+    isotopes <- mz_tag_isotope_hunter(mz_obj,
+                                      iso_target = ISO_TARGET,
+                                      iso_iter   = ISO_ITER,
+                                      tol_ppm    = ISO_TOL_PPM / 1e6)
     cat("  Isotope groups found:", length(isotopes), "\n")
   }
 )
@@ -509,33 +551,39 @@ run_or_load_step(
   checkpoint_vars = c("mz_obj", "metadata", "qc", "isotopes"),
   expr = {
     cat("\n=== Step 7: Filtering (blacklist, missingness, intensity) ===\n")
+    # minimum intensity threshold
+    #   Package default: positive mode 5000, negative mode 2000
+    STEP7_MIN_INTENSITY     <- ask_number("Choose minimum intensity", if (POLARITY == "pos") 5000 else 2000)
+    
+    # missingness threshold - package default 0.1
+    STEP7_MISSINGNESS_THRES <- ask_number("Choose missingness threshold", 0.1)
+    
     cat("  Using min_intensity =", STEP7_MIN_INTENSITY,
         ", missingness_threshold =", STEP7_MISSINGNESS_THRES, "\n")
 
     min_intensity <- STEP7_MIN_INTENSITY
     missingness_threshold <- STEP7_MISSINGNESS_THRES
+    
+    # optional blacklist: NULL = skip, TRUE = package blacklist, or your own list
     blacklist <- NULL
-
     if (!is.null(blacklist)) {
-      if (blacklist == TRUE) {
-        mz_obj <- mz_filter_blacklist(mz_obj)
+      repeat {
+        input <- trimws(readline("Choose blacklist tolerance in ppm [press 'Enter' for default: 5]: "))
+        if (input == "") input <- "5"
+        
+        BLACKLIST_PPM <- suppressWarnings(as.numeric(input))
+        if (!is.na(BLACKLIST_PPM) && BLACKLIST_PPM > 0) break
+        
+        cat("Tolerance is invalid. Try again.\n")
+      }
+      tolerance <- BLACKLIST_PPM / 1e6
+      
+      if (isTRUE(blacklist)) {
+        mz_obj <- mz_filter_blacklist(mz_obj, tolerance = tolerance)
       } else {
-        mz_obj <- mz_filter_blacklist(mz_obj, blacklist = blacklist)
+        mz_obj <- mz_filter_blacklist(mz_obj, blacklist = blacklist, tolerance = tolerance)
       }
     }
-    if (!is.null(missingness_threshold)) {
-      mz_obj <- mz_filter_missingness(mz_obj, missingness_threshold)
-    } else {
-      default_missingness <- 0.1
-      print(paste0("INFO:MeDUSA::mz_noise_filter: Using missingness_threshold:", default_missingness))
-      mz_obj <- mz_filter_missingness(mz_obj, threshold = default_missingness)
-    }
-    if (is.null(min_intensity)) {
-      min_intensity <- STEP7_MIN_INTENSITY
-      print(paste0("INFO:MeDUSA::mz_noise_filter: Using min_intensity: ", min_intensity))
-    }
-    mz_obj <- mz_filter_low_intensity(mz_obj, min_intensity)
-    cat("  After filtering:", nrow(mz_obj), "features remaining\n")
   }
 )
 
@@ -551,7 +599,7 @@ run_or_load_step(
     cat("\n=== Step 8: Post-Processing ===\n")
 
     # Free large upstream objects we no longer need in this step
-    if (exists("isotopes",   envir = .GlobalEnv)) rm("isotopes",   envir = .GlobalEnv)
+    # if (exists("isotopes",   envir = .GlobalEnv)) rm("isotopes",   envir = .GlobalEnv)
     if (exists("qc", envir = .GlobalEnv)) rm("qc", envir = .GlobalEnv)
     gc(full = TRUE)
     mem_report("before post-processing")
@@ -560,54 +608,72 @@ run_or_load_step(
     
     # reset seed so imputation gives identical results even when earlier steps are loaded from checkpoint
     set.seed(RANDOM_SEED) 
+    
+    # imputation noise range (high/low)
+    STEP8_LOW_NOISE  <- ask_number("Choose low noise level", 10)
+    STEP8_HIGH_NOISE <- ask_number("Choose high noise level", if (POLARITY == "pos") 1000 else 500,
+                                   min = STEP8_LOW_NOISE + 1e-9)
+    
     mz_obj <- mz_post_imputation(mz_obj, low_noise = STEP8_LOW_NOISE, high_noise = STEP8_HIGH_NOISE)
-    mz_obj <- mz_post_normalization(mz_obj, metadata, plot = FALSE, polarity = POLARITY)
+    
+    NORM_PLOT <- ask_yes_no("Plot post-normalization results", default = FALSE)
+    mz_obj <- mz_post_normalization(mz_obj, metadata, plot = NORM_PLOT, polarity = POLARITY)
+    
     mzLog <- mz_post_log(mz_obj)
-    mzLong <- mz_post_pivot_longer(mzLog, plot = TRUE, polarity = POLARITY)
+    
+    LONG_PLOT <- ask_yes_no("Plot pivot-longer results", default = TRUE)
+    mzLong <- mz_post_pivot_longer(mzLog, plot = LONG_PLOT, polarity = POLARITY)
 
     cat("  mzLog:",  nrow(mzLog),  "features x", ncol(mzLog) - 1, "samples\n")
     cat("  mzLong:", nrow(mzLong), "rows\n")
 
     # Drop the (now redundant) wide pre-normalization matrix
     rm(mz_obj)
-    rm(mzLong) # create again with mzLog
+    
+    # Drop unnecessary df (create again with mzLog)
+    rm(mzLong) 
+    
+    # save filtered file (mzLog) in output folder
+    cat("  Filtered data saved to output folder `result_medusa.csv`\n")
+    write.csv(mzLog, file.path(local.output_dir(), "result_medusa.csv"), row.names = FALSE)
+  i
     gc(full = TRUE)
   }
 )
 
 # =============================================================================
-# STEP 9: Volcano Analysis
+# STEP 9: PCA Analysis
 # =============================================================================
 run_or_load_step(
   step_id = "step9",
-  stage_name = "Step 9: Volcano Analysis",
+  stage_name = "Step 9: PCA Analysis",
   enabled = RUN_STEP_9,
   checkpoint_vars = c("metadata", "mzLog", "welch", "fold", "volcano"),
   expr = {
-    cat("\n=== Step 9: Volcano Analysis ===\n")
+    cat("\n=== Step 9: PCA Analysis ===\n")
 
-    phenoA_data <- mztools_filter(mzLog, metadata, PHENO_A)
-    phenoB_data <- mztools_filter(mzLog, metadata, PHENO_B)
+    # phenoA_data <- mztools_filter(mzLog, metadata, PHENO_A)
+    # phenoB_data <- mztools_filter(mzLog, metadata, PHENO_B)
     
     # PCA all features
     mzlog_analysis_pca(mzLog, metadata, plot_title = "PCA_All_Features", polarity = POLARITY, biplot = FALSE, 
                        loading = FALSE)
     
     # Welch t-test & PCA on significant features
-    welch <- mzlog_analysis_welch(phenoA_data, phenoB_data, cores = 2)
-    cat("  Significant features (Welch):", sum(welch$p_05), "\n")
-    mzlog_analysis_pca(mzLog[welch$p_05, ], metadata, plot_title = "PCA_Welch", polarity = POLARITY, biplot = TRUE, 
-                       loading = TRUE)
+    # welch <- mzlog_analysis_welch(phenoA_data, phenoB_data, cores = 2)
+    # cat("  Significant features (Welch):", sum(welch$p_05), "\n")
+    # mzlog_analysis_pca(mzLog[welch$p_05, ], metadata, plot_title = "PCA_Welch", polarity = POLARITY, biplot = TRUE, 
+    #                    loading = TRUE)
 
     # Fold change
-    fold <- mzlog_analysis_fold(phenoA_data, phenoB_data)
+    # fold <- mzlog_analysis_fold(phenoA_data, phenoB_data)
 
     # Volcano plot & PCA on volcano hits
-    volcano <- plot_volcano(welch, fold, title = paste("VolcanoPlot", polarity = POLARITY, sep = "-"))
-    mzlog_analysis_pca(mzLog[volcano$diff != "NONE", ], metadata, plot_title = "PCA_Volcano", polarity = POLARITY, biplot = TRUE,
-                       loading = TRUE)
-
-    rm(phenoA_data, phenoB_data)
+    # volcano <- plot_volcano(welch, fold, title = paste("VolcanoPlot", polarity = POLARITY, sep = "-"))
+    # mzlog_analysis_pca(mzLog[volcano$diff != "NONE", ], metadata, plot_title = "PCA_Volcano", polarity = POLARITY, biplot = TRUE,
+    #                    loading = TRUE)
+    # 
+    # rm(phenoA_data, phenoB_data)
     gc(full = TRUE)
   }
 )
@@ -615,46 +681,41 @@ run_or_load_step(
 # =============================================================================
 # STEP 10: Compound Identification
 # =============================================================================
-run_or_load_step(
-  step_id = "step10",
-  stage_name = "Step 10: Compound Identification",
-  enabled = RUN_STEP_10,
-  checkpoint_vars = c(
-    "metadata", "mzLog",
-    "welch", "fold", "volcano", "sig_mz", "hmdb_hits", "lipid_hits"
-  ),
-  expr = {
-    cat("\n=== Step 10: Compound Identification ===\n")
-
-    sig_mz <- welch[which(welch$p_05), "mz", drop = FALSE]
-    sig_mz$mz <- as.numeric(sig_mz$mz)
-    sig_mz <- sig_mz[is.finite(sig_mz$mz), , drop = FALSE]
-
-    if (nrow(sig_mz) > 0) {
-      cat("  Identifying", nrow(sig_mz), "features...\n")
-
-      hmdb_hits  <- identify_hmdb(sig_mz$mz, adducts = c("M+H", "M+Na"))
-      lipid_hits <- identify_lipids(sig_mz$mz, adducts = c("M+H", "M+Na"))
-
-      cat("  HMDB hits:",  nrow(hmdb_hits),  "\n")
-      cat("  Lipid hits:", nrow(lipid_hits), "\n")
-
-      write.csv(hmdb_hits,  file.path(local.output_dir(), "hmdb_hits.csv"),  row.names = FALSE)
-      write.csv(lipid_hits, file.path(local.output_dir(), "lipid_hits.csv"), row.names = FALSE)
-
-      cat("  Results saved to", local.output_dir(), "\n")
-    } else {
-      hmdb_hits  <- data.frame()
-      lipid_hits <- data.frame()
-      cat("  No significant features found for identification.\n")
-    }
-  }
-)
-
-# save filtered file (mzLog) in output folder
-write.csv(mzLog, file.path(local.output_dir(), "result_medusa.csv"), row.names = FALSE)
-
-cat("  \nFiltered data saved to output folder `result_medusa.csv`\n")
+# run_or_load_step(
+#   step_id = "step10",
+#   stage_name = "Step 10: Compound Identification",
+#   enabled = RUN_STEP_10,
+#   checkpoint_vars = c(
+#     "metadata", "mzLog",
+#     "welch", "fold", "volcano", "sig_mz", "hmdb_hits", "lipid_hits"
+#   ),
+#   expr = {
+#     cat("\n=== Step 10: Compound Identification ===\n")
+# 
+#     sig_mz <- welch[which(welch$p_05), "mz", drop = FALSE]
+#     sig_mz$mz <- as.numeric(sig_mz$mz)
+#     sig_mz <- sig_mz[is.finite(sig_mz$mz), , drop = FALSE]
+# 
+#     if (nrow(sig_mz) > 0) {
+#       cat("  Identifying", nrow(sig_mz), "features...\n")
+# 
+#       hmdb_hits  <- identify_hmdb(sig_mz$mz, adducts = c("M+H", "M+Na"))
+#       lipid_hits <- identify_lipids(sig_mz$mz, adducts = c("M+H", "M+Na"))
+# 
+#       cat("  HMDB hits:",  nrow(hmdb_hits),  "\n")
+#       cat("  Lipid hits:", nrow(lipid_hits), "\n")
+# 
+#       write.csv(hmdb_hits,  file.path(local.output_dir(), "hmdb_hits.csv"),  row.names = FALSE)
+#       write.csv(lipid_hits, file.path(local.output_dir(), "lipid_hits.csv"), row.names = FALSE)
+# 
+#       cat("  Results saved to", local.output_dir(), "\n")
+#     } else {
+#       hmdb_hits  <- data.frame()
+#       lipid_hits <- data.frame()
+#       cat("  No significant features found for identification.\n")
+#     }
+#   }
+# )
 
 cat("\n=== Pipeline complete! ===\n")
 

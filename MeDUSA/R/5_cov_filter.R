@@ -20,21 +20,21 @@
 #' @param min_samples \cr
 #'    Numeric: Minimum number of samples per row to have an intensity above 0 in 
 #'             percentage (10% is 10). The coefficient is not calculated for 
-#'             rows that do not meet the min_samples.
+#'             rows that do not meet the min_samples. (default 10 in prompt)
 #' @param threshold_cv \cr
 #'    Numeric: Threshold for minimum coefficient of variance for a row. 
-#'             |threshold_cv|% 
+#'             |threshold_cv|% (default 50 in prompt)
 #' @param threshold_presence \cr
 #'    Numeric: Threshold for minimum samples with intensity for a row. Needs to 
-#'            be equal or more than min_samples. |threshold_presence|%
+#'            be equal or more than min_samples. |threshold_presence|% (default 10 in prompt)
 #' @param keep \cr
 #'    Logical: If set to TRUE, original input_mz_object is kept, with added sd, 
 #'             mean, cov, presence and included columns. If set
 #'             to FALSE, only the rows that meet the thresholds threshold_cv and 
 #'             threshold_presence are kept which will not cause issues for later
-#'             steps.
+#'             steps. (for now always set to FALSE, extra columns cause errors)
 #' @param plot \cr
-#'    Logical: If set to TRUE, the cv and presence will be plotted for each mz.
+#'    Logical: If set to TRUE, the cv and presence will be plotted for each mz. (default TRUE in prompt)
 #' @param title: \cr
 #'    String: Sets the title for the plot and name when saving. When plot is set 
 #'    to FALSE, this parameter will be ignored. 
@@ -43,8 +43,8 @@
 #' dependencies: dplyr, plotly
 #' @return Returns an mz-object. 
 #' @export
-mz_filter_cv <- function(input_mz_obj, min_samples = 10, threshold_cv = 50, 
-                         threshold_presence = 10, keep = FALSE, plot = TRUE, 
+mz_filter_cv <- function(input_mz_obj, min_samples, threshold_cv, 
+                         threshold_presence, keep = FALSE, plot, 
                          title = "Cv_presence_vs_mz") {
   
   if (min_samples > threshold_presence) {

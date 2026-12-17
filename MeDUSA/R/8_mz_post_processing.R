@@ -23,7 +23,7 @@
 #' mz_post_imputation(input_mz_obj, low_noise = 100, high_noise = 10000) # run imputation with custom noise levels
 #' @return MZ-OBJ
 #' @export
-mz_post_imputation <- function(input_mz_obj, low_noise = 10, high_noise) {
+mz_post_imputation <- function(input_mz_obj, low_noise, high_noise) {
   if (low_noise < 500) {
     print("WARN: MeDUSA::mz_post_imputation: low_noise is < 500. If [input_mz_obj] has an mz column, ensure it is labled 'mz'")
   }
@@ -68,7 +68,7 @@ mz_post_imputation <- function(input_mz_obj, low_noise = 10, high_noise) {
 #' mz_post_normalization(input_mz_obj, metadata) # run normalization
 #' @return Returns an MZ-OBJ
 #' @export
-mz_post_normalization <- function(input_mz_obj, metadata, plot = TRUE, polarity) {
+mz_post_normalization <- function(input_mz_obj, metadata, plot, polarity) {
   # TODO revisit, for a refactor
   rownames(input_mz_obj) <- input_mz_obj$mz
   result <- quotNorm(t(dplyr::select(input_mz_obj, -mz)))
@@ -118,7 +118,7 @@ mz_post_normalization <- function(input_mz_obj, metadata, plot = TRUE, polarity)
 #' mz_post_pivot_longer(input_mz_obj) # run pivot
 #' @return mzLong-OBJ
 #' @export
-mz_post_pivot_longer <- function(input_mz_obj, plot = TRUE, polarity) {
+mz_post_pivot_longer <- function(input_mz_obj, plot, polarity) {
   input_mzlong <- tidyr::pivot_longer(input_mz_obj, !mz, names_to = "sample_name", values_to = "intensity")
   if (plot) {
     mzlongpost.plot(input_mzlong, polarity, "PivotLonger")
@@ -171,7 +171,7 @@ mz_post_log <- function(input_mz_obj) {
 #' mzlong_post_log(input_mz_obj, metadata) # run log2 on a mzlong (pivoted mz_obj)
 #' @return MzLong_obj
 #' @export
-mzlong_post_log <- function(input_mzlong, plot = TRUE, polarity) {
+mzlong_post_log <- function(input_mzlong, plot, polarity) {
   input_mzlong$log <- log2(input_mzlong$intensity)
   if (plot) {
     tmp <- select(input_mzlong, -intensity)

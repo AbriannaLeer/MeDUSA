@@ -37,7 +37,7 @@
 #' mz_subtraction(sample_mz_obj, subtract_mz_obj, threshold = 5)
 #' @return Returns an MZ-OBJ
 #' @export
-mz_subtraction <- function(sample_mz_obj, subtract_mz_obj, method = mean, threshold = 3) {
+mz_subtraction <- function(sample_mz_obj, subtract_mz_obj, method = mean, threshold) {
   df_l <- local.ensure_mz(sample_mz_obj, subtract_mz_obj, "MeDUSA::mz_subtraction")
   df_l$df_b["threshold"] <- apply(df_l$df_b, 1, method) * threshold
 

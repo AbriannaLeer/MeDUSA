@@ -19,7 +19,7 @@
 #'   - total_dist: Cumulative mass distance from the monoisotopic parent (M+0)
 #' @export
 
-mz_tag_isotope_hunter <- function(input_mz, iso_target = 1.0034, iso_iter = 5, tol_ppm = 5e-6, cores = 4, ...) {
+mz_tag_isotope_hunter <- function(input_mz, iso_target, iso_iter, tol_ppm, cores = 4, ...) {
   # Accept either an mz_obj data.frame or a numeric vector
   if (!is.null(ncol(input_mz))) {
     input_mz <- input_mz$mz

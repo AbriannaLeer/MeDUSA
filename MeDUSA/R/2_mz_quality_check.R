@@ -142,7 +142,7 @@ mzmetrics_quality_plot <- function(mz_metrics, focus, title = F, plot_dim = c(8,
 #' mzmetrics_quality_outliers(qc, meta) # calculate outliers
 #' @return qc staatistics and outlier list 
 #' @export
-mzmetrics_quality_outliers <- function(qc, meta, per_phenotype = FALSE, plot = TRUE) {
+mzmetrics_quality_outliers <- function(qc, meta, per_phenotype) {
   # add outlier column to qc
   qc$outlier <- FALSE
   
@@ -182,9 +182,8 @@ mzmetrics_quality_outliers <- function(qc, meta, per_phenotype = FALSE, plot = T
   outliers <- qc[qc$outlier, ]
   
   # generate violin plots for all samples and for each phenotype
-  if (plot) {
-    mzmetrics_outlier_plot(qc, per_phenotype = per_phenotype)
-  }
+  mzmetrics_outlier_plot(qc, per_phenotype = per_phenotype)
+  
   
   list(qc = qc, outliers = outliers)
 }
@@ -198,7 +197,7 @@ mzmetrics_quality_outliers <- function(qc, meta, per_phenotype = FALSE, plot = T
 #' mzmetrics_outlier_plot(qc, per_phenotype = FALSE) # plot all metrics and outliers
 #' @return violin plots
 #' @export
-mzmetrics_outlier_plot <- function(qc, per_phenotype = FALSE) {
+mzmetrics_outlier_plot <- function(qc, per_phenotype) {
   metrics <- c("median_mz_10k", "n_peaks", "peaks_10k", "peaks_100k")
   
   # long format: one row per sample x metric

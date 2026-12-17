@@ -24,23 +24,27 @@
 #'
 #' @return MZ-OBJ
 #' @export
-mz_filter_blacklist <- function(input_mz_obj, blacklist = "", tolerance = 5e-6) {
-  if (class(blacklist) == "character") {
-    if (blacklist == "") {
+mz_filter_blacklist <- function(input_mz_obj, blacklist = "", tolerance) {
+  if (is.character(blacklist)) {
+    if (identical(blacklist, "")) {
       blacklist <- get_default_data("blacklist")$value
     } else {
       blacklist <- read.csv(blacklist)$mass
     }
   }
-  if (sum(blacklist < 0) > 0) {
-    stop("ERROR:MeDUSA::mz_filter_blacklist. Blacklist cannot have negative values.")
-  } else if (length(blacklist) < 1) {
+  if (length(blacklist) < 1) {
     stop("ERROR:MeDUSA::mz_filter_blacklist. Blacklist is empty.")
   }
-  bool_list <- lapply(blacklist, function(x) {
-    abs(input_mz_obj$mz - x) / x > tolerance
-  })
-  out_mz <- input_mz_obj[as.logical(Reduce("*", bool_list)), ]
+  if (any(blacklist < 0, na.rm = TRUE)) {
+    stop("ERROR:MeDUSA::mz_filter_blacklist. Blacklist cannot have negative values.")
+  }
+  
+  # TRUE if an m/z lies within tolerance (relative, e.g. 5e-6 = 5 ppm) of any blacklisted mass
+  near <- vapply(input_mz_obj$mz,
+                 function(mz) any(abs(mz - blacklist) / blacklist <= tolerance),
+                 logical(1))
+  
+  out_mz <- input_mz_obj[!near, , drop = FALSE]
   local.mz_log_removed_rows(input_mz_obj, out_mz, "MeDUSA::mz_filter_blacklist")
   out_mz
 }
@@ -70,7 +74,7 @@ mz_filter_blacklist <- function(input_mz_obj, blacklist = "", tolerance = 5e-6) 
 #' # Filter with custom missingness and logging message
 #' @return Returns an MZ-OBJ
 #' @export
-mz_filter_missingness <- function(input_mz_obj, threshold = 0.1, msg = "") {
+mz_filter_missingness <- function(input_mz_obj, threshold, msg = "") {
   if (threshold < 1) {
     threshold <- threshold * (length(input_mz_obj) - 1)
   }
@@ -108,13 +112,16 @@ mz_filter_missingness <- function(input_mz_obj, threshold = 0.1, msg = "") {
 #' # Filter with custom intensity and logging message
 #' @return Returns an MZ-OBJ
 #' @export
-mz_filter_low_intensity <- function(input_mz_obj, threshold = 500, msg = "") {
-  # TODO make this better
-  mz <- input_mz_obj$mz
-  input_mz_obj[is.na(input_mz_obj)] <- 0
-  input_mz_obj[input_mz_obj <= threshold] <- 0
-  input_mz_obj$mz <- mz
-  out_mz <- input_mz_obj[rowSums(dplyr::select(input_mz_obj, -mz)) > 0, ]
+mz_filter_low_intensity <- function(input_mz_obj, threshold, msg = "") {
+  # set NA and low intensities to 0, then drop m/z rows with no intensity left
+  cols <- setdiff(names(input_mz_obj), "mz")
+  vals <- as.matrix(input_mz_obj[cols])
+  vals[is.na(vals) | vals <= threshold] <- 0
+  
+  out_mz <- input_mz_obj
+  out_mz[cols] <- vals
+  out_mz <- out_mz[rowSums(vals) > 0, , drop = FALSE]
+  
   local.mz_log_removed_rows(input_mz_obj, out_mz, paste("MeDUSA::mz_filter_lowIntensity", msg))
   out_mz
 }
