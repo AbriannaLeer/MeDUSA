@@ -120,9 +120,8 @@ ask_number <- function(prompt, default, min = 0) {
 }
 
 ask_yes_no <- function(prompt, default = TRUE) {
-  hint <- if (default) "[Y/n]" else "[y/N]"
   repeat {
-    input <- tolower(trimws(readline(paste(prompt, "", hint, "? "))))
+    input <- tolower(trimws(readline(paste0(prompt, " [Y/n]? "))))
     if (input == "") return(default)
     if (input %in% c("y", "n")) return(input == "y")
     cat("Answer 'y' or 'n'.\n")
@@ -368,7 +367,7 @@ run_or_load_step(
     
     # user choosing to remove samples or not
     repeat {
-      remove <- trimws(readline("\nChoose sample number(s) to remove [e.g. 1 or 1,4,7 or x/y]: "))
+      remove <- trimws(readline("Choose sample number(s) to remove [e.g. 1 or 1,4,7 or x/y]: "))
       
       if (remove == "x") {
         if (!confirm("Option 'x' removes all samples.")) next
@@ -424,7 +423,7 @@ run_or_load_step(
     print(head(qc))
     
     # optional outlier boxplots per phenotype
-    PERPHENOTYPE <- ask_yes_no("Make outlier boxplots per phenotype")
+    PERPHENOTYPE <- ask_yes_no("Make outlier boxplots per phenotype [press 'Enter' for default: 'y']")
     
     # outlier calculation + violin plots 
     qc_result <- mzmetrics_quality_outliers(qc, metadata, per_phenotype = PERPHENOTYPE)
@@ -509,7 +508,7 @@ run_or_load_step(
     CV_MIN_SAMPLES <- ask_number("Choose minimum % of samples with intensity > 0", 10)
     CV_THRES       <- ask_number("Choose CV threshold (%)", 50)
     CV_PRESENCE    <- ask_number("Choose presence threshold (%)", 10, min = CV_MIN_SAMPLES)
-    CV_PLOT        <- ask_yes_no("Plot CV and presence per m/z")
+    CV_PLOT        <- ask_yes_no("Plot CV and presence per m/z [press 'Enter' for default: 'y']")
     
     mz_obj <- mz_filter_cv(mz_obj,
                            min_samples        = CV_MIN_SAMPLES,
@@ -616,12 +615,12 @@ run_or_load_step(
     
     mz_obj <- mz_post_imputation(mz_obj, low_noise = STEP8_LOW_NOISE, high_noise = STEP8_HIGH_NOISE)
     
-    NORM_PLOT <- ask_yes_no("Plot post-normalization results", default = FALSE)
+    NORM_PLOT <- ask_yes_no("Plot post-normalization results [press 'Enter' for default: 'n']", default = FALSE)
     mz_obj <- mz_post_normalization(mz_obj, metadata, plot = NORM_PLOT, polarity = POLARITY)
     
     mzLog <- mz_post_log(mz_obj)
     
-    LONG_PLOT <- ask_yes_no("Plot pivot-longer results", default = TRUE)
+    LONG_PLOT <- ask_yes_no("Plot pivot-longer results [press 'Enter' for default: 'y']", default = TRUE)
     mzLong <- mz_post_pivot_longer(mzLog, plot = LONG_PLOT, polarity = POLARITY)
 
     cat("  mzLog:",  nrow(mzLog),  "features x", ncol(mzLog) - 1, "samples\n")

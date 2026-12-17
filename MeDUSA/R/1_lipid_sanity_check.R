@@ -117,7 +117,7 @@ plot_lipid <- function(table, missing, title_plot, polarity) {
   
   plot <- ggpubr::ggbarplot(table, "sample_name", "intensity", fill = "phenotype",
                               color = "phenotype", orientation = "horiz") +
-    ggplot2::geom_text(aes(label = ppm_error, 3), hjust = -0.2, size = 3, 
+    ggplot2::geom_text(aes(label = round(ppm_error, 3)), hjust = -0.2, size = 3, 
                        show.legend = FALSE) +
     ggplot2::labs(
       x     = "Samples",
